@@ -205,6 +205,7 @@ export function resolveSettings(record: UserSettings | null): EffectiveSettings 
 	return {
 		general: {
 			autoUpdate: record?.general?.autoUpdate ?? FACTORY_SETTINGS.general.autoUpdate,
+			pushIntervalMinutes: record?.general?.pushIntervalMinutes ?? FACTORY_SETTINGS.general.pushIntervalMinutes,
 		},
 		dictation: { ...FACTORY_SETTINGS.dictation, ...record?.dictation },
 		agent: {

@@ -85,7 +85,7 @@ function asRecord(body: unknown): Record<string, unknown> | null {
 	return body as Record<string, unknown>;
 }
 
-/** general: { autoUpdate?: boolean } */
+/** general: { autoUpdate?: boolean, pushIntervalMinutes?: number } */
 export function parseGeneralSettingsBody(body: unknown): SettingsBodyResult<GeneralSettings> {
 	const raw = asRecord(body);
 	if (!raw) return { ok: false, error: "Invalid JSON body" };
@@ -95,6 +95,13 @@ export function parseGeneralSettingsBody(body: unknown): SettingsBodyResult<Gene
 			return { ok: false, error: "autoUpdate must be a boolean" };
 		}
 		settings.autoUpdate = raw.autoUpdate;
+	}
+	if (raw.pushIntervalMinutes !== undefined) {
+		const interval = raw.pushIntervalMinutes;
+		if (typeof interval !== "number" || !Number.isFinite(interval) || interval <= 0) {
+			return { ok: false, error: "pushIntervalMinutes must be a positive number of minutes" };
+		}
+		settings.pushIntervalMinutes = interval;
 	}
 	return { ok: true, settings };
 }

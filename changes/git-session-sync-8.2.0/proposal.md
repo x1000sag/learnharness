@@ -123,4 +123,6 @@ A local deletion of a chat, a graph record, or a committed prompt file is decide
 
 ### Upstream proposal
 
-Unresolved. Whether this feature waits for, follows, or stays independent of `amosblomqvist/learnharness` issue #108 and pull request #703 is not decided.
+**Status:** decided
+
+**Answer:** Do not wait for `amosblomqvist/learnharness` issue #108 or pull request #703. This change stays on its own path and does not adopt those proposals.

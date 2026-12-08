@@ -27,6 +27,16 @@ describe("parseGeneralSettingsBody", () => {
 		const on = parseGeneralSettingsBody({ autoUpdate: true });
 		assert.ok(on.ok);
 		assert.deepEqual(on.settings, { autoUpdate: true });
+		const interval = parseGeneralSettingsBody({ pushIntervalMinutes: 12 });
+		assert.ok(interval.ok);
+		assert.deepEqual(interval.settings, { pushIntervalMinutes: 12 });
+	});
+
+	it("rejects a push interval that is not a positive number of minutes", () => {
+		for (const value of [0, -1, Number.NaN, Number.POSITIVE_INFINITY, "5", null, true]) {
+			const result = parseGeneralSettingsBody({ pushIntervalMinutes: value });
+			assert.equal(result.ok, false, String(value));
+		}
 	});
 
 	it("rejects non-objects and non-boolean autoUpdate", () => {

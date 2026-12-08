@@ -343,6 +343,8 @@ export const ROLE_SLOT: Readonly<Record<ModelRole, ModelSlotName>> = {
 export interface GeneralSettings {
 	/** Automatic startup/24h update checks (default ON). Manual checks bypass this. */
 	autoUpdate?: boolean;
+	/** Minutes between session-data pushes. Absent resolves to 5. */
+	pushIntervalMinutes?: number;
 }
 
 /** One app-wide dictation preference, shared by every composer. */
@@ -600,10 +602,16 @@ export interface FactorySettings {
 	compaction: Required<CompactionSettings>;
 }
 
+/** Absent or not a positive number of minutes resolves to the factory 5. */
+export function resolvePushIntervalMinutes(value: unknown): number {
+	if (typeof value === "number" && Number.isFinite(value) && value > 0) return value;
+	return FACTORY_SETTINGS.general.pushIntervalMinutes;
+}
+
 export const FACTORY_SETTINGS: FactorySettings = {
 	version: CURRENT_SETTINGS_VERSION,
 	agent: { workerRequestConcurrency: 8 },
-	general: { autoUpdate: true },
+	general: { autoUpdate: true, pushIntervalMinutes: 5 },
 	dictation: { engine: "deepgram", language: "en", customBaseUrl: "", customModel: "", groqModel: "whisper-large-v3-turbo" },
 	appearance: {
 		theme: "default",
@@ -657,6 +665,8 @@ function sanitizeGeneral(raw: Record<string, unknown>): GeneralSettings {
 	const out: GeneralSettings = {};
 	const autoUpdate = boolOrDrop(raw.autoUpdate);
 	if (autoUpdate !== undefined) out.autoUpdate = autoUpdate;
+	const interval = raw.pushIntervalMinutes;
+	if (typeof interval === "number" && Number.isFinite(interval) && interval > 0) out.pushIntervalMinutes = interval;
 	return out;
 }
 

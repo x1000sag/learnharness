@@ -35,4 +35,4 @@ Every task names its check. The service tests use a temporary data directory, a 
 
 ## Residual note
 
-`proposal.md` still marks one clarification unresolved: whether this change waits for, follows, or stays independent of `amosblomqvist/learnharness` issue #108 and pull request #703. The spec does not require either. Existing work already says this change does not adopt them. No task waits on them. That leftover does not change the approved behavior and does not block these tasks.
+The upstream clarification is resolved. This change does not wait for `amosblomqvist/learnharness` issue #108 or pull request #703, and it does not adopt those proposals.
