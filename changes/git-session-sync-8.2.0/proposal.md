@@ -10,19 +10,19 @@ The requested behavior is a git integration that commits the user's session data
 
 ## What Changes
 
-- The product commits the learner's saved session chat records and the saved knowledge-graph proposition and chain records, and pushes that commit to the private GitHub repository the learner names. The app does not create that repository. The push leaves the LearnHarness application repository's history unchanged.
+- The product commits stored chats, the graph ledger (`graph/nodes.jsonl` and `graph/chains.jsonl`), the other graph files, and `prompts/`, and pushes that commit to the private GitHub repository the learner names. The commit does not include `jobs/`, `settings.json`, or plugin data. The app does not create that repository. The push leaves the LearnHarness application repository's history unchanged.
 - The Android app from feature 8.1.0 (on-device app and on-device server) and the desktop app both do that commit and push. That is how the two share learning records.
 - The running app keeps reading and writing those records in the local learning-data stores. A push publishes a commit of records the server has already saved.
 - Provider keys and subscription credential files stay out of that commit. They already live outside the chat and graph stores.
 - The session markdown export (`GET /api/chats/:id/markdown`) stays a separate, user-facing rendering of one session.
 
-No scenario in the spec states when a push starts, which files beyond stored chats and stored propositions and chains are included, how one device receives the other's commits, or what happens when the remote history has diverged. Those decisions are unresolved below.
+No scenario in the spec states when a push starts, how one device receives the other's commits, or what happens when the remote history has diverged. Those decisions are unresolved below.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `git-session-push`: commit saved session chats and saved knowledge-graph propositions and chains, and push that commit to the private GitHub repository the learner names, from the Android on-device app and from the desktop app. Spec: `specs/git-session-push/spec.md`.
+- `git-session-push`: commit stored chats, the graph ledger, the other graph files, and prompts, and push that commit to the private GitHub repository the learner names, from the Android on-device app and from the desktop app. Jobs, settings, and plugin data stay out. Spec: `specs/git-session-push/spec.md`.
 
 ### Modified Capabilities
 
@@ -49,7 +49,7 @@ On `amosblomqvist/learnharness`, issue [#108](https://github.com/amosblomqvist/l
 
 **Answer:** Android (8.1.0, on-device app and server) and the desktop app must share learning records by committing and pushing to GitHub.
 
-Both apps commit the learner's saved learning records and push those commits to GitHub. Feature 8.1.0's Android server runs on the device. The repository they push to is decided under Remote. How a push authenticates is decided under Auth. This answer does not choose which files are committed beyond the records the spec already requires, when a push runs, how one device receives the other's commits, or what happens when the two histories diverge.
+Both apps commit the learner's saved learning records and push those commits to GitHub. Feature 8.1.0's Android server runs on the device. The repository they push to is decided under Remote. How a push authenticates is decided under Auth. Which files a commit includes is decided under What is committed. This answer does not choose when a push runs, how one device receives the other's commits, or what happens when the two histories diverge.
 
 ### Remote
 
@@ -69,21 +69,15 @@ GitHub remains the host from the sharing answer above. The learner names the pri
 
 ### What is committed
 
-Unresolved past stored chat records and the stored proposition and chain ledgers.
+**Status:** decided
 
-A person still has to decide whether a commit also includes these learning-data files, and whether a chat or graph record deleted locally is removed in the next commit:
+**Answer:** Commits include stored chats, the graph ledger (nodes and chains), other graph files, and prompts. Do not include jobs, settings, or plugin data.
 
-- Graph files other than `graph/nodes.jsonl` and `graph/chains.jsonl`: `graph/sessions.jsonl` (extraction checkpoints), `graph/coverage.jsonl` (per-message extraction coverage), `graph/sources.json` (imported-notes bookkeeping, not the original file contents), `graph/source-organization.json` (display names and folder placement), `graph/positions.json` (rebuildable layout), `graph/render-settings.json`, `graph/format.json` (format stamp for the ledgers, `sources.json`, and `render-settings.json`; positions are unstamped).
-- `jobs/` (background jobs).
-- `settings.json` (non-secret preferences).
-- `prompts/` (prompt overrides).
-- `themes/`.
-- `dictation/models/`.
-- `debug/` (env-gated provider-event recordings).
-- `core-plugin-data/` (writable core plugin records, including flashcards).
-- `plugins/` (community plugin packages and their `data/` directories).
+Stored chats are `chats/<id>.json`. The graph ledger is `graph/nodes.jsonl` and `graph/chains.jsonl`. The other graph files are `graph/sessions.jsonl`, `graph/coverage.jsonl`, `graph/sources.json`, `graph/source-organization.json`, `graph/positions.json`, `graph/render-settings.json`, and `graph/format.json`. Prompts are the files under `prompts/`.
 
-Imported note contents are not in the graph store. Whether those original files are in scope is not decided.
+Jobs are `jobs/`. Settings are `settings.json`. Plugin data is `core-plugin-data/` and community `plugins/<id>/data/`.
+
+Unresolved: whether a stored chat, graph file, or prompt removed locally is removed in the next commit. Whether `themes/`, `dictation/models/`, `debug/`, original imported note files, or community plugin package files outside plugin data are included is not decided. `graph/sources.json` is imported-notes bookkeeping, not the original note contents.
 
 ### Conflict handling
 
