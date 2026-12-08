@@ -4,7 +4,7 @@
 
 Commit the learner's saved session chats and the saved knowledge-graph propositions and chains, and push that commit to the private GitHub repository the learner names. The app does not create that repository. The Android app from feature 8.1.0 (on-device app and on-device server) and the desktop app both do this, and that is how they share those learning records. The push leaves the LearnHarness application repository's history unchanged.
 
-A session-data push is that commit and push. This spec does not say when a push starts, or how one device receives the other's commits. The proposal's Clarifications list that, and the other undecided behavior.
+A session-data push is that commit and push. The push authenticates with an SSH key on the machine that pushes. The app does not use GitHub OAuth or a personal access token for that push. This spec does not say when a push starts, or how one device receives the other's commits. The proposal's Clarifications list that, and the other undecided behavior.
 
 Stored chat records and `graph/nodes.jsonl` and `graph/chains.jsonl` are required content. This spec neither requires nor excludes the other learning-data files named in the proposal until that question is answered.
 
@@ -58,6 +58,25 @@ Saved learning records here are the saved session chat records and the saved kno
 
 - **WHEN** the Android on-device app and its on-device server have saved learning records and a session-data push runs
 - **THEN** that commit is pushed to the private GitHub repository the learner names
+
+### Requirement: Push authenticates with an SSH key on the machine
+
+A session-data push SHALL authenticate with an SSH key on the machine that pushes. The app SHALL NOT use GitHub OAuth for that push. The app SHALL NOT use a personal access token for that push.
+
+#### Scenario: SSH key on the pushing machine
+
+- **WHEN** a session-data push runs
+- **THEN** the push authenticates with an SSH key on that machine
+
+#### Scenario: No GitHub OAuth in the app
+
+- **WHEN** a session-data push runs
+- **THEN** the app does not use GitHub OAuth for that push
+
+#### Scenario: No personal access token
+
+- **WHEN** a session-data push runs
+- **THEN** the push does not use a personal access token
 
 ### Requirement: Credential files stay out of the commit
 

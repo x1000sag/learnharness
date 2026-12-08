@@ -16,7 +16,7 @@ The requested behavior is a git integration that commits the user's session data
 - Provider keys and subscription credential files stay out of that commit. They already live outside the chat and graph stores.
 - The session markdown export (`GET /api/chats/:id/markdown`) stays a separate, user-facing rendering of one session.
 
-No scenario in the spec states when a push starts, how the push authenticates, which files beyond stored chats and stored propositions and chains are included, how one device receives the other's commits, or what happens when the remote history has diverged. Those decisions are unresolved below.
+No scenario in the spec states when a push starts, which files beyond stored chats and stored propositions and chains are included, how one device receives the other's commits, or what happens when the remote history has diverged. Those decisions are unresolved below.
 
 ## Capabilities
 
@@ -49,7 +49,7 @@ On `amosblomqvist/learnharness`, issue [#108](https://github.com/amosblomqvist/l
 
 **Answer:** Android (8.1.0, on-device app and server) and the desktop app must share learning records by committing and pushing to GitHub.
 
-Both apps commit the learner's saved learning records and push those commits to GitHub. Feature 8.1.0's Android server runs on the device. The repository they push to is decided under Remote. This answer does not choose how either app authenticates, which files are committed beyond the records the spec already requires, when a push runs, how one device receives the other's commits, or what happens when the two histories diverge.
+Both apps commit the learner's saved learning records and push those commits to GitHub. Feature 8.1.0's Android server runs on the device. The repository they push to is decided under Remote. How a push authenticates is decided under Auth. This answer does not choose which files are committed beyond the records the spec already requires, when a push runs, how one device receives the other's commits, or what happens when the two histories diverge.
 
 ### Remote
 
@@ -61,7 +61,11 @@ GitHub remains the host from the sharing answer above. The learner names the pri
 
 ### Auth
 
-Unresolved. `auth.json` and the subscription credential files are model-provider secrets, not a git login. How a push authenticates, and where a git secret is stored so it stays out of chat and graph records, are not decided.
+**Status:** decided
+
+**Answer:** Push authenticates with an SSH key on the machine. Not GitHub OAuth in the app, and not a personal access token.
+
+`auth.json` and the subscription credential files remain model-provider secrets. They are not this git login.
 
 ### What is committed
 
