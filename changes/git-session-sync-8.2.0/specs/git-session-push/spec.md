@@ -4,7 +4,7 @@
 
 Commit stored chats, the graph ledger (nodes and chains), the other graph files, and prompts, and push that commit to the private GitHub repository the learner names. The commit does not include jobs, settings, or plugin data. The app does not create that repository. The Android app from feature 8.1.0 (on-device app and on-device server) and the desktop app both do this, and that is how they share those learning records. The push leaves the LearnHarness application repository's history unchanged.
 
-A local deletion of a chat or graph record removes that file in the next commit. The file does not remain in the repository. If the remote has commits that are not local, the product stops and shows the conflict. It does not pull those commits into local chats and the graph, and it does not push over them. A session-data push is that commit and push. It runs in the background and does not block learning. It is not a blocking step after every save, and it is not only from a button. The push authenticates with an SSH key on the machine that pushes. The app does not use GitHub OAuth or a personal access token for that push. This spec does not say which event starts the background push. The proposal's Clarifications list that, and the other undecided behavior.
+A local deletion of a chat or graph record removes that file in the next commit. The file does not remain in the repository. If the remote has commits that are not local, the product stops and shows the conflict. It does not pull those commits into local chats and the graph, and it does not push over them. A session-data push is that commit and push. It runs in the background and does not block learning. It is not a blocking step after every save, and it is not only from a button. Sync is on by default once the learner has named the private repository and an SSH key is available. It is not off until the learner enables it. The push authenticates with an SSH key on the machine that pushes. The app does not use GitHub OAuth or a personal access token for that push. This spec does not say which event starts the background push. The proposal's Clarifications list that, and the other undecided behavior.
 
 ## ADDED Requirements
 
@@ -121,6 +121,15 @@ A session-data push SHALL run in the background and SHALL NOT block learning. Th
 
 - **WHEN** the learner has not used a button
 - **THEN** a session-data push is not limited to that button
+
+### Requirement: Sync is on by default once the repository is named and an SSH key is available
+
+Once the learner has named the private GitHub repository and an SSH key is available on the machine, sync SHALL be on by default. The product SHALL NOT leave sync off until the learner enables it.
+
+#### Scenario: On without a separate enable step
+
+- **WHEN** the learner has named the private GitHub repository and an SSH key is available on the machine
+- **THEN** sync is on and the learner has not had to enable it
 
 ### Requirement: Push authenticates with an SSH key on the machine
 
