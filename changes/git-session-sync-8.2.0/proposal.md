@@ -77,7 +77,13 @@ Stored chats are `chats/<id>.json`. The graph ledger is `graph/nodes.jsonl` and 
 
 Jobs are `jobs/`. Settings are `settings.json`. Plugin data is `core-plugin-data/` and community `plugins/<id>/data/`.
 
-Unresolved: whether a stored chat, graph file, or prompt removed locally is removed in the next commit. Whether `themes/`, `dictation/models/`, `debug/`, original imported note files, or community plugin package files outside plugin data are included is not decided. `graph/sources.json` is imported-notes bookkeeping, not the original note contents.
+A local deletion of a chat or graph record is decided under Local deletion. Unresolved: whether a prompt removed locally is removed in the next commit. Whether `themes/`, `dictation/models/`, `debug/`, original imported note files, or community plugin package files outside plugin data are included is not decided. `graph/sources.json` is imported-notes bookkeeping, not the original note contents.
+
+### Local deletion
+
+**Status:** decided
+
+**Answer:** A local deletion of a chat or graph record removes that file in the next commit. It does not remain in the repository.
 
 ### Conflict handling
 

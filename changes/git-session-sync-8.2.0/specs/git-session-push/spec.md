@@ -4,13 +4,13 @@
 
 Commit stored chats, the graph ledger (nodes and chains), the other graph files, and prompts, and push that commit to the private GitHub repository the learner names. The commit does not include jobs, settings, or plugin data. The app does not create that repository. The Android app from feature 8.1.0 (on-device app and on-device server) and the desktop app both do this, and that is how they share those learning records. The push leaves the LearnHarness application repository's history unchanged.
 
-A session-data push is that commit and push. The push authenticates with an SSH key on the machine that pushes. The app does not use GitHub OAuth or a personal access token for that push. This spec does not say when a push starts, or how one device receives the other's commits. The proposal's Clarifications list that, and the other undecided behavior.
+A local deletion of a chat or graph record removes that file in the next commit. The file does not remain in the repository. A session-data push is that commit and push. The push authenticates with an SSH key on the machine that pushes. The app does not use GitHub OAuth or a personal access token for that push. This spec does not say when a push starts, or how one device receives the other's commits. The proposal's Clarifications list that, and the other undecided behavior.
 
 ## ADDED Requirements
 
 ### Requirement: Push saved chats and knowledge-graph propositions and chains
 
-The product SHALL commit stored chats, the graph ledger, the other graph files, and prompts, and SHALL push that commit to the private GitHub repository the learner names. The product SHALL NOT create that repository. The commit SHALL NOT include jobs, settings, or plugin data. The push SHALL leave the LearnHarness application repository's history unchanged.
+The product SHALL commit stored chats, the graph ledger, the other graph files, and prompts, and SHALL push that commit to the private GitHub repository the learner names. The product SHALL NOT create that repository. The commit SHALL NOT include jobs, settings, or plugin data. A local deletion of a chat or graph record SHALL remove that file in the next commit, and the file SHALL NOT remain in the repository. The push SHALL leave the LearnHarness application repository's history unchanged.
 
 A saved chat record is the stored `chats/<id>.json` file: native messages, any plan, usage, side conversations, per-session model settings, image snapshots, and the schema version stamp. An absent session kind is a teaching session. A practice session is a chat record with kind `practice`. The session markdown export is a separate rendering and is not the committed record.
 
@@ -47,6 +47,16 @@ Jobs are `jobs/`. Settings are `settings.json`. Plugin data is `core-plugin-data
 
 - **WHEN** `jobs/`, `settings.json`, and plugin data are present on the machine and a session-data commit is created
 - **THEN** the commit contains none of those files
+
+#### Scenario: Deleted chat file
+
+- **WHEN** a stored chat file has been deleted locally and the next session-data commit is created
+- **THEN** that commit removes the file and the file does not remain in the repository
+
+#### Scenario: Deleted graph record file
+
+- **WHEN** a graph record file has been deleted locally and the next session-data commit is created
+- **THEN** that commit removes the file and the file does not remain in the repository
 
 #### Scenario: Push lands on the named private repository
 
