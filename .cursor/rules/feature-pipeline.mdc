@@ -146,7 +146,7 @@ For frontend behavior, inspect the actual UI, requests, console, and state. A st
 
 ## CI/CD
 
-Source of truth: [`.github/workflows/`](../../.github/workflows/), the active ruleset **Protect main** on `refs/heads/main` (ruleset `28320811`), [desktop builds and releases](../../docs/desktop-release.md), and [Discord public progress](../../docs/discord-progress.md).
+Source of truth: [`.github/workflows/`](../../.github/workflows/), [desktop builds and releases](../../docs/desktop-release.md), and [Discord public progress](../../docs/discord-progress.md). The required checks below are the active ruleset **Protect main** (ruleset `28320811`) on the official repository `amosblomqvist/learnharness`, for `refs/heads/main`. The workflow files in this tree define those job names. The ruleset itself is GitHub settings, not a file in the tree.
 
 Node 26 is the CI and release runtime. Workflows set `NEXT_TELEMETRY_DISABLED=1`. No workflow in this repository deploys this Next.js app or starts a preview environment. Desktop installers are the release artifact. The website is a separate repository, notified after a person publishes a stable release.
 
@@ -174,7 +174,7 @@ The `macos-15` CI job does not compile the release icon.
 
 ### Required to merge into main
 
-The active ruleset **Protect main** (ruleset `28320811`) applies to `refs/heads/main`. It reports `current_user_can_bypass: never`.
+On `amosblomqvist/learnharness`, **Protect main** applies to `refs/heads/main` and reports `current_user_can_bypass: never`.
 
 - `main` cannot be deleted, and it cannot be force-pushed.
 - Changes merge through a pull request. Required approving review count is 0. Code-owner review, stale-review dismissal, last-push approval, and review-thread resolution are off. Extra approval for unattributed changes is on. Merge, squash, and rebase are allowed.
