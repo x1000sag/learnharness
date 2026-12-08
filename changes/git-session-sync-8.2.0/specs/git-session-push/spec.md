@@ -2,21 +2,21 @@
 
 ## Purpose
 
-Commit stored chats, the graph ledger (nodes and chains), the other graph files, and prompts, and push that commit to the private GitHub repository the learner names. The commit does not include jobs, settings, or plugin data. The app does not create that repository. Push is required on the packaged desktop, desktop dev, and the Android app from feature 8.1.0. A plain Next server does not push. GitHub sync is part of the application core, not a plugin. That is how the packaged desktop, desktop dev, and the Android app share those learning records. The push leaves the LearnHarness application repository's history unchanged.
+Commit stored chats, the graph ledger (nodes and chains), the other graph files, and prompts, and push that commit to the private GitHub repository the learner names. Those are the only files in the commit. The commit does not include jobs, settings, plugin data, themes, dictation models, debug, original notes, or plugin package files. The app does not create that repository. Push is required on the packaged desktop, desktop dev, and the Android app from feature 8.1.0. A plain Next server does not push. GitHub sync is part of the application core, not a plugin. That is how the packaged desktop, desktop dev, and the Android app share those learning records. The push leaves the LearnHarness application repository's history unchanged.
 
-A local deletion of a chat or graph record removes that file in the next commit. The file does not remain in the repository. If the remote has commits that are not local, the product stops and shows the conflict. It does not pull those commits into local chats and the graph, and it does not push over them. A session-data push is that commit and push. It runs in the background and does not block learning. It is not a blocking step after every save, and it is not only from a button. Sync is on by default once the learner has named the private repository and an SSH key is available. It is not off until the learner enables it. The git commit author name and email are the learner's GitHub account, not a fixed LearnHarness identity and not a name the learner types separately. The push authenticates with an SSH key on the machine that pushes. The app does not use GitHub OAuth or a personal access token for that push. This spec does not say which event starts the background push. The proposal's Clarifications list that, and the other undecided behavior.
+A local deletion of a chat or graph record removes that file in the next commit. Deleting a committed prompt file removes it in the next commit, the same way. The file does not remain in the repository. If the remote has commits that are not local, the product stops and shows the conflict. It does not pull those commits into local chats and the graph, and it does not push over them. A session-data push is that commit and push. It runs in the background and does not block learning. It is not a blocking step after every save, and it is not only from a button. Sync is on by default once the learner has named the private repository and an SSH key is available. It is not off until the learner enables it. The git commit author name and email are the learner's GitHub account, not a fixed LearnHarness identity and not a name the learner types separately. The push authenticates with an SSH key on the machine that pushes. The app does not use GitHub OAuth or a personal access token for that push. This spec does not say which event starts the background push. It does not say what the learner sees when a push succeeds or fails.
 
 ## ADDED Requirements
 
 ### Requirement: Push saved chats and knowledge-graph propositions and chains
 
-The product SHALL commit stored chats, the graph ledger, the other graph files, and prompts, and SHALL push that commit to the private GitHub repository the learner names. The product SHALL NOT create that repository. The commit SHALL NOT include jobs, settings, or plugin data. A local deletion of a chat or graph record SHALL remove that file in the next commit, and the file SHALL NOT remain in the repository. The push SHALL leave the LearnHarness application repository's history unchanged.
+The product SHALL commit stored chats, the graph ledger, the other graph files, and prompts, and SHALL push that commit to the private GitHub repository the learner names. Those SHALL be the only files in the commit. The product SHALL NOT create that repository. The commit SHALL NOT include jobs, settings, plugin data, themes, dictation models, debug, original notes, or plugin package files. A local deletion of a chat or graph record SHALL remove that file in the next commit, and the file SHALL NOT remain in the repository. Deleting a committed prompt file SHALL remove it in the next commit in the same way, and the file SHALL NOT remain in the repository. The push SHALL leave the LearnHarness application repository's history unchanged.
 
 A saved chat record is the stored `chats/<id>.json` file: native messages, any plan, usage, side conversations, per-session model settings, image snapshots, and the schema version stamp. An absent session kind is a teaching session. A practice session is a chat record with kind `practice`. The session markdown export is a separate rendering and is not the committed record.
 
 The graph ledger is the stored proposition lines (`graph/nodes.jsonl`) and the stored chain lines (`graph/chains.jsonl`). The other graph files are `graph/sessions.jsonl`, `graph/coverage.jsonl`, `graph/sources.json`, `graph/source-organization.json`, `graph/positions.json`, `graph/render-settings.json`, and `graph/format.json`. Prompts are the files under `prompts/`.
 
-Jobs are `jobs/`. Settings are `settings.json`. Plugin data is `core-plugin-data/` and community `plugins/<id>/data/`.
+Jobs are `jobs/`. Settings are `settings.json`. Plugin data is `core-plugin-data/` and community `plugins/<id>/data/`. Themes are `themes/`. Dictation models are `dictation/models/`. Debug is `debug/`. Original notes are the original imported note files. `graph/sources.json` is imported-notes bookkeeping and remains one of the other graph files. Plugin package files are community plugin files under `plugins/<id>/` other than `plugins/<id>/data/`.
 
 #### Scenario: Stored teaching session
 
@@ -48,6 +48,11 @@ Jobs are `jobs/`. Settings are `settings.json`. Plugin data is `core-plugin-data
 - **WHEN** `jobs/`, `settings.json`, and plugin data are present on the machine and a session-data commit is created
 - **THEN** the commit contains none of those files
 
+#### Scenario: Themes, dictation models, debug, original notes, and plugin package files stay out
+
+- **WHEN** themes, dictation models, debug, original imported note files, and plugin package files are present on the machine and a session-data commit is created
+- **THEN** the commit contains none of those files
+
 #### Scenario: Deleted chat file
 
 - **WHEN** a stored chat file has been deleted locally and the next session-data commit is created
@@ -56,6 +61,11 @@ Jobs are `jobs/`. Settings are `settings.json`. Plugin data is `core-plugin-data
 #### Scenario: Deleted graph record file
 
 - **WHEN** a graph record file has been deleted locally and the next session-data commit is created
+- **THEN** that commit removes the file and the file does not remain in the repository
+
+#### Scenario: Deleted prompt file
+
+- **WHEN** a committed prompt file has been deleted locally and the next session-data commit is created
 - **THEN** that commit removes the file and the file does not remain in the repository
 
 #### Scenario: Push lands on the named private repository
@@ -72,7 +82,7 @@ Jobs are `jobs/`. Settings are `settings.json`. Plugin data is `core-plugin-data
 
 The packaged desktop, desktop dev, and the Android app from feature 8.1.0 SHALL each commit the learner's saved learning records and push that commit to the private GitHub repository the learner names. That commit and push is how they share those records. A plain Next server SHALL NOT push. The product does not create that repository.
 
-The records in that commit are the stored chats, graph ledger, other graph files, and prompts required above, and not jobs, settings, or plugin data.
+The records in that commit are only the stored chats, graph ledger, other graph files, and prompts required above.
 
 #### Scenario: The packaged desktop pushes to GitHub
 

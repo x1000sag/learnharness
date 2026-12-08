@@ -69,9 +69,9 @@ The index update names paths explicitly:
 - `graph/nodes.jsonl`, `graph/chains.jsonl`, `graph/sessions.jsonl`, `graph/coverage.jsonl`, `graph/sources.json`, `graph/source-organization.json`, `graph/positions.json`, `graph/render-settings.json`, `graph/format.json`
 - `prompts/`
 
-For `chats/` and those graph files, a path that no longer exists locally is removed from the index in that commit, so the file does not remain in the repository.
+For `chats/`, those graph files, and `prompts/`, a path that was committed and no longer exists locally is removed from the index in that commit, so the file does not remain in the repository.
 
-`jobs/`, `settings.json`, `core-plugin-data/`, and `plugins/<id>/data/` are not staged. `auth.json` and the subscription credential files live outside `LH_DATA_DIR` and are not staged. The session markdown export is not a committed file.
+`jobs/`, `settings.json`, `core-plugin-data/`, and `plugins/<id>/data/` are not staged. `themes/`, `dictation/models/`, `debug/`, original imported note files, and community plugin package files under `plugins/<id>/` other than `plugins/<id>/data/` are not staged. `graph/sources.json` stays in the graph pathspec. `auth.json` and the subscription credential files live outside `LH_DATA_DIR` and are not staged. The session markdown export is not a committed file. `session-sync.json` is not staged.
 
 The application repository is not the git directory of any of these commands, so its history does not gain this commit.
 
@@ -91,11 +91,7 @@ If SSH does not authenticate, or the user API does not return an id, the attempt
 
 The approved spec does not say which event wakes a background attempt, including a save, a wait, quit, or an idle server. This design does not choose that wake. It only places the attempt off the request path.
 
-The spec does not say what the learner sees when an ordinary push succeeds or fails. This design shows the conflict and does not add success or failure presentation.
-
-The spec does not say whether a prompt file deleted locally is removed from the repository. This design stages prompt files that exist and does not remove a missing prompt path.
-
-The spec does not say whether `themes/`, `dictation/models/`, `debug/`, original imported note files, or community plugin package files are committed. This design does not stage them.
+What the learner sees when an ordinary push succeeds or fails stays unresolved. This design shows the required conflict and does not specify success or failure presentation.
 
 ## Risks
 
@@ -108,4 +104,4 @@ The spec does not say whether `themes/`, `dictation/models/`, `debug/`, original
 
 ## Verification
 
-App tests under `tests/` drive the service with a temporary learning-data directory, a local bare remote, and injected git/SSH outcomes. They do not use a network or a real GitHub account. Assertions cover the approved pathspec, deletion of a chat and graph file, refusal to stage jobs, settings, and plugin data, a remote that is ahead, a push that is not awaited by a save, the host flag, and the author passed to git. `npm test` is the app check. `npm run typecheck` and `npm run lint` cover the new server module.
+App tests under `tests/` drive the service with a temporary learning-data directory, a local bare remote, and injected git/SSH outcomes. They do not use a network or a real GitHub account. Assertions cover the approved pathspec, deletion of a chat file, a graph file, and a committed prompt file, refusal to stage jobs, settings, plugin data, themes, dictation models, debug, original notes, and plugin package files, a remote that is ahead, a push that is not awaited by a save, the host flag, and the author passed to git. `npm test` is the app check. `npm run typecheck` and `npm run lint` cover the new server module.

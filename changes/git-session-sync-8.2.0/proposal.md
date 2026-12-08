@@ -10,13 +10,13 @@ The requested behavior is a git integration that commits the user's session data
 
 ## What Changes
 
-- The product commits stored chats, the graph ledger (`graph/nodes.jsonl` and `graph/chains.jsonl`), the other graph files, and `prompts/`, and pushes that commit to the private GitHub repository the learner names. The commit does not include `jobs/`, `settings.json`, or plugin data. The app does not create that repository. The push leaves the LearnHarness application repository's history unchanged.
+- The product commits stored chats, the graph ledger (`graph/nodes.jsonl` and `graph/chains.jsonl`), the other graph files, and `prompts/`, and pushes that commit to the private GitHub repository the learner names. Those are the only files in the commit. The commit does not include `jobs/`, `settings.json`, plugin data, `themes/`, `dictation/models/`, `debug/`, original imported note files, or plugin package files. The app does not create that repository. The push leaves the LearnHarness application repository's history unchanged.
 - Push is required on the packaged desktop, desktop dev, and the Android app from feature 8.1.0. A plain Next server does not push. That is how the packaged desktop, desktop dev, and the Android app share learning records.
 - The running app keeps reading and writing those records in the local learning-data stores. A push publishes a commit of records the server has already saved.
 - Provider keys and subscription credential files stay out of that commit. They already live outside the chat and graph stores.
 - The session markdown export (`GET /api/chats/:id/markdown`) stays a separate, user-facing rendering of one session.
 
-A push runs in the background and does not block learning. Which event starts that push, and what the learner sees when a push succeeds or fails, stay unresolved below.
+A push runs in the background and does not block learning. Which event starts that push, and what the learner sees when a push succeeds or fails, stay unresolved below. Deleting a committed prompt file removes it in the next commit, the same as a deleted chat or graph record.
 
 ## Capabilities
 
@@ -77,13 +77,13 @@ Stored chats are `chats/<id>.json`. The graph ledger is `graph/nodes.jsonl` and 
 
 Jobs are `jobs/`. Settings are `settings.json`. Plugin data is `core-plugin-data/` and community `plugins/<id>/data/`.
 
-A local deletion of a chat or graph record is decided under Local deletion. Unresolved: whether a prompt removed locally is removed in the next commit. Whether `themes/`, `dictation/models/`, `debug/`, original imported note files, or community plugin package files outside plugin data are included is not decided. `graph/sources.json` is imported-notes bookkeeping, not the original note contents.
+A local deletion of a chat, a graph record, or a committed prompt file is decided under Local deletion. The commit does not include `themes/`, `dictation/models/`, `debug/`, original imported note files, or community plugin package files outside plugin data. `graph/sources.json` is imported-notes bookkeeping, not the original note contents, and it stays one of the other graph files.
 
 ### Local deletion
 
 **Status:** decided
 
-**Answer:** A local deletion of a chat or graph record removes that file in the next commit. It does not remain in the repository.
+**Answer:** A local deletion of a chat or graph record removes that file in the next commit. It does not remain in the repository. Deleting a committed prompt file removes it in the next commit, the same way.
 
 ### Conflict handling
 
