@@ -1,0 +1,204 @@
+---
+description: Mandatory spec-driven feature pipeline and how CI/CD actually runs
+alwaysApply: true
+---
+
+# Feature pipeline
+
+Features are spec-driven. The stages below are mandatory and ordered. Do not skip a stage, reorder stages, or start a later stage in the same turn as an unanswered human gate.
+
+This rule does not add OpenSpec. Do not install the OpenSpec CLI, add an OpenSpec dependency, run `openspec init`, or commit OpenSpec config. The artifacts are plain Markdown, using OpenSpec's artifact ideas: a change proposal, specs, a design, and tasks.
+
+The [no-guessing rule](../../AGENTS.md) still applies in every stage. The Next.js block at the top of `AGENTS.md` still applies. `next dev` rewrites that block; leave it intact.
+
+## When this pipeline applies
+
+Use it for work that adds or changes intended behavior: a new feature, an integration, a storage-format change, or a change to vision, teaching methodology, agent behavior, core architecture, or a major workflow. [CONTRIBUTING.md](../../CONTRIBUTING.md) requires discussion before that work.
+
+A fix that only restores behavior the product already requires, a documentation edit that does not change behavior, and a change that only touches CI or tooling do not open this pipeline. When it is unclear which kind of work it is, use the pipeline.
+
+## Where a feature is implemented
+
+LearnHarness is a Next.js application with an Electron desktop host. The server owns agent runs, conversation records, background work, and filesystem persistence. The browser projects those records into the lesson, practice, and knowledge-graph UI. Read [Architecture](../../docs/architecture.md) and [Development](../../docs/development.md) before editing.
+
+| Area | What belongs there |
+| --- | --- |
+| `app/` | Pages and HTTP transport |
+| `components/` | Browser state and presentation |
+| `src/server/` | Composition, admission, liveness, HTTP-facing services |
+| `src/agent/` | Agent construction, tools, provider streams, workers, prompts |
+| `src/core/` | Contracts, record and view projections, domain algorithms |
+| `src/store/` | Filesystem adapters for chats, jobs, graph, settings, and credentials |
+| `electron/` | Desktop launch, guards, credential transport, browser helper, updater |
+| `plugins/` | Source packages for optional capabilities. Catalog IDs in `core-plugins.json` are `flashcards`, `coding-questions`, `drawing-pad`, and `rich-code-blocks` |
+| `tests/` | App tests (`*.test.ts`, `*.test.tsx`) and `tests/skills/` Python reader tests |
+
+`eslint.config.mjs` restricts shell imports into `src/` to the core and server barrels, keeps IO layers out of core, and keeps server and store adapters out of agents. Dependencies arrive through injected contexts. Those lint rules do not prove every architectural convention.
+
+Optional capabilities that do not belong in core are plugins. Plugin infrastructure is still under development: the proposal states the use case and the extension point from [plugin authoring](../../docs/plugin-authoring.md). Host ownership is in [plugin architecture](../../docs/plugin-architecture.md). Do not treat a plugin API as a sandbox.
+
+User-facing guides live in `docs/` and follow the repository source. Archived documents in `docs/archive/` are historical. They are not current specifications.
+
+Before specifying, check existing issues, pull requests, and the public work board named in [CONTRIBUTING.md](../../CONTRIBUTING.md). In-progress work is already owned; coordinate instead of starting a parallel implementation.
+
+## Change artifacts
+
+Commit one folder per feature on the feature branch:
+
+```text
+changes/<change-name>/proposal.md
+changes/<change-name>/specs/<capability>/spec.md
+changes/<change-name>/design.md
+changes/<change-name>/tasks.md
+changes/<change-name>/analysis.md
+```
+
+`<change-name>` is short kebab-case. Create `proposal.md` and the specs in specify. Create `design.md` in plan. Create `tasks.md` in task. Create `analysis.md` in analyze. Product code waits until implementation.
+
+`proposal.md` states why the change exists, what behavior changes, which capabilities map to spec folders, and the impact (code boundaries, storage, plugins, docs). A `## Clarifications` section records every important question and its resolution. If clarify found no important question, that section says so.
+
+Each `spec.md` is requirements and concrete scenarios, in the shape of OpenSpec's spec example:
+
+```markdown
+## ADDED Requirements
+
+### Requirement: Name
+The product SHALL <do a specific thing>.
+
+#### Scenario: Name
+- **WHEN** <a concrete condition>
+- **THEN** <the observable outcome>
+```
+
+Changed behavior uses `## MODIFIED Requirements`. Removed behavior uses `## REMOVED Requirements` and includes the reason. Scenarios describe observable behavior, not tasks or file edits.
+
+`design.md` is the technical approach: where the code lives in the boundaries above, the decisions, and the risks. It does not change approved behavior.
+
+`tasks.md` is an ordered checklist. Each item is concrete enough to carry out without a new product decision, and it names the verification that item needs.
+
+`analysis.md` records the analyze findings and a result of `ready for implementation` or `blocked`, plus the stage to re-enter when blocked.
+
+These folders are the feature record. They are not user guides. Update `docs/` when the change needs a user-facing or maintainer guide, as [CONTRIBUTING.md](../../CONTRIBUTING.md) already requires. There is no separate spec archive step and no living OpenSpec spec library.
+
+## Stages
+
+### 1. specify
+
+Investigate the code the feature touches. Write `proposal.md` and the specs. Do not write `design.md`, `tasks.md`, or product code in this stage.
+
+### 2. clarify
+
+Read the proposal and specs for important unresolved questions: behavior, data shapes, UX, naming, defaults, and scope. Ask a person those questions with the ask-user-question tool, one question per call, as `AGENTS.md` requires. Record each question and the person's answer in `## Clarifications`, and update the specs to match the answer. Do not invent an answer. If nothing important is unresolved, write that in `## Clarifications`.
+
+An answer to a question is not approval of the requirements. Stay in clarify until important questions are resolved.
+
+### 3. Human validation of business requirements
+
+Stop and wait. This is a hard gate.
+
+Show the person the proposal and specs and ask them to approve the business requirements. Do not write the design, the tasks, or the implementation in that turn. Silence, a clarification answer, and the agent's own review are not approval. Continue only after that person explicitly approves the business requirements in a later message.
+
+### 4. plan
+
+Write `design.md` from the approved requirements. If the approach would change approved behavior, return to specify, then clarify, then the human validation gate, and only then plan again.
+
+### 5. task
+
+Write `tasks.md` from the approved specs and the design. Cover every requirement. Do not implement in this stage.
+
+### 6. analyze
+
+Compare the proposal, specs, design, and tasks. Check that every requirement has scenarios and tasks, that the design matches the specs, that the tasks stay inside the approved scope, and that verification is named. Write the result in `analysis.md`.
+
+When the result is `blocked`, return to the earliest stage that must change and continue forward from there. A change to business requirements passes through specify, clarify, and the human validation gate again before plan, task, and analyze. A design or task gap is revised and analyzed again. Do not start implementation while `analysis.md` says `blocked`.
+
+### 7. implementation
+
+Carry out `tasks.md` in order and check items off as they are done. Follow the architecture boundaries, keep the pull request to one coherent problem, and include the tests and documentation that change needs. Do not expand scope and do not include unrelated refactors.
+
+If implementation reveals an ambiguous product decision, stop and ask. When the answer changes requirements, return to specify and pass the human validation gate again before further implementation.
+
+Open the pull request when the implementation is ready for review. State the problem, what changed, and what was actually verified, including limitations, as [CONTRIBUTING.md](../../CONTRIBUTING.md) requires.
+
+### 8. Human confirmation that the feature is done
+
+Stop and wait. This is a hard gate.
+
+Tell the person what was implemented and how it was verified, then ask them to confirm that the feature is done. A green CI run, checked-off tasks, and the agent's own review are not that confirmation. Do not merge the pull request, push a release tag, or publish a release in that turn. Do not start another feature. Continue only after that person explicitly confirms the feature is done in a later message.
+
+## Verification during implementation
+
+Run checks proportionate to the change. Commands and prerequisites are in [Development — Checks](../../docs/development.md#checks). The app suite needs no paid model and no real sign-in.
+
+| Check | When |
+| --- | --- |
+| `npm test` | App behavior. `node:test` via `tsx` over `tests/*.test.ts` and `tests/*.test.tsx`, with injected engines, fixtures, and fake transports. |
+| `npm run typecheck` | TypeScript changes. `tsc --noEmit`. |
+| `npm run lint` | `eslint .`, including the import restrictions. |
+| `python3 -B -m unittest discover -s tests/skills -v` | Changes under `skills/learnharness/` or `tests/skills/`. CI runs this on every pull request and on pushes to `main`. It is separate from `npm test`. |
+| `npm run build`, then the smoke script the change actually affects | Production build, standalone server, provider trace, plan labels, or packaging. Read the script and [desktop builds and releases](../../docs/desktop-release.md) first. |
+
+CI installs with `npm ci` and runs `npm run plugins:setup` before typecheck, tests, lint, and the standalone build. Root typecheck and build include plugin sources. `plugins:setup` generates local plugin SDKs and installs locked source-plugin dependencies. It does not build plugin bundles or install plugins into a learning-data directory.
+
+For frontend behavior, inspect the actual UI, requests, console, and state. A static render does not show that an interaction works. Golden fixtures in `tests/fixtures/golden-data/` exercise saved records through production paths. Keep compatibility expectations with intentional format changes. Do not hand-edit fixture content to make a test pass.
+
+`npm run desktop:dist` is the local signed macOS packaging path. It is not a CI job.
+
+## CI/CD
+
+Source of truth: [`.github/workflows/`](../../.github/workflows/), the active ruleset **Protect main** on `refs/heads/main` (ruleset `28320811`), [desktop builds and releases](../../docs/desktop-release.md), and [Discord public progress](../../docs/discord-progress.md).
+
+Node 26 is the CI and release runtime. Workflows set `NEXT_TELEMETRY_DISABLED=1`. No workflow in this repository deploys this Next.js app or starts a preview environment. Desktop installers are the release artifact. The website is a separate repository, notified after a person publishes a stable release.
+
+### Pull requests and pushes to main
+
+[`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) (`CI`) runs on every pull request, on pushes to `main`, and on `workflow_dispatch`. Permissions are `contents: read`. Concurrency group `ci-${{ github.ref }}` cancels an in-progress run for the same ref.
+
+| Job | Runner | What it runs |
+| --- | --- | --- |
+| Typecheck, tests, lint | `ubuntu-24.04` | `npm ci`, `npm run plugins:setup`, `npm run typecheck`, `npm test`, `python3 -B -m unittest discover -s tests/skills -v`, `npm run lint` |
+| Standalone (mac-arm64) | `macos-15` | The standalone steps below |
+| Standalone (windows-x64) | `windows-2025` | The standalone steps below |
+| Standalone (linux-x64) | `ubuntu-24.04` | The standalone steps below |
+
+The standalone matrix uses `fail-fast: false` and Bash on every OS. After `npm ci` and `npm run plugins:setup` it runs, in order:
+
+1. Native renderer tests: `npx electron --import tsx --test tests/pdf-native-render.test.ts tests/pdf-ops.test.ts tests/svg-native-render.test.ts tests/browser-service.test.ts` with `NODE_ENV=test` and `ELECTRON_RUN_AS_NODE=1`.
+2. `npm run build`.
+3. `node scripts/smoke-provider-runtime.mjs` on the fresh trace, before static curation.
+4. `node scripts/smoke-plan-labels.mjs`.
+5. `node scripts/build-server.mjs`.
+6. `node scripts/smoke-server.mjs --electron`.
+
+The `macos-15` CI job does not compile the release icon.
+
+### Required to merge into main
+
+The active ruleset **Protect main** (ruleset `28320811`) applies to `refs/heads/main`. It reports `current_user_can_bypass: never`.
+
+- `main` cannot be deleted, and it cannot be force-pushed.
+- Changes merge through a pull request. Required approving review count is 0. Code-owner review, stale-review dismissal, last-push approval, and review-thread resolution are off. Extra approval for unattributed changes is on. Merge, squash, and rebase are allowed.
+- Required status checks, without a requirement that the branch be up to date with `main` first:
+  - `Typecheck, tests, lint`
+  - `Standalone (mac-arm64)`
+  - `Standalone (windows-x64)`
+  - `Standalone (linux-x64)`
+
+The release, website, and Discord workflows are not required merge checks.
+
+### Desktop release
+
+[`.github/workflows/release.yml`](../../.github/workflows/release.yml) (`Desktop release`) runs on tags matching `v*` and on `workflow_dispatch`. It does not run on ordinary pull requests.
+
+- Both modes start with release gates on `ubuntu-24.04`: `npm ci`, `npm run plugins:setup`, `npm run typecheck`, `npm test`, and `npm run lint`. That job does not run the Python skill tests. On a tag push, the tag must equal `v` plus the `package.json` version. Same-ref release runs serialize and do not cancel an upload in flight.
+- **Manual dispatch** builds unsigned rehearsal installers and uploads them as workflow artifacts kept for seven days. It does not create or publish a release. macOS notarization is skipped. The draft-verify job is skipped.
+- **A matching tag** creates or reuses one draft release, then packages into that draft. macOS is signed and notarized. Windows and Linux are unsigned. The verify job is read-only. It fails the run unless that single draft holds exactly 11 nonempty assets (installers, the macOS updater zip, blockmaps, and the three `latest*.yml` feeds) at the `package.json` version. It does not publish the draft.
+- Packaging runs on `macos-26` (`mac-arm64`), `windows-2025` (`windows-x64`), and `ubuntu-24.04` (`linux-x64`). Each job runs the native renderer tests, `npm run build`, `node scripts/smoke-provider-runtime.mjs`, `node scripts/build-server.mjs`, and `node scripts/smoke-server.mjs --electron`, then `electron-builder`. It does not run `smoke-plan-labels.mjs`. Packaged provider and demo smokes run after packaging. Linux demo smoke uses `xvfb-run`.
+
+A person publishes the draft. Publishing is a separate step from this workflow. The runbook is [Desktop builds and releases](../../docs/desktop-release.md).
+
+### After publication
+
+[`.github/workflows/notify-website.yml`](../../.github/workflows/notify-website.yml) runs when a release is published, and only for a non-draft, non-prerelease release of `amosblomqvist/learnharness`. It POSTs a `desktop-release-published` repository dispatch, with the tag, to `amosblomqvist/learnharness-web`. HTTP 204 means the website update was queued. It does not mean the website deployed.
+
+[`.github/workflows/discord-progress.yml`](../../.github/workflows/discord-progress.yml) notifies Discord when a pull request is merged into `main`, and when a release is published. It does not deploy, publish, or judge the feature. A merged pull request is not a release. Do not treat this workflow as a required merge check.
