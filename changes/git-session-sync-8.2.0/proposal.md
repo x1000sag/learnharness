@@ -6,23 +6,23 @@ Feature 8.2.0. Stage: clarify.
 
 Saved teaching and practice sessions and the knowledge graph exist only as local files under the learning-data directory. The LearnHarness application repository ignores `data/`, and nothing in the product commits those records or pushes them to a git repository.
 
-The requested behavior is a git integration that commits the user's session data — chats and the knowledge graph — and pushes that commit to a repository. Android (feature 8.1.0, an on-device app whose server runs on the device) and the desktop app share those learning records by committing and pushing them to GitHub.
+The requested behavior is a git integration that commits the user's session data — chats and the knowledge graph — and pushes that commit to a repository. Android (feature 8.1.0, an on-device app whose server runs on the device) and the desktop app share those learning records by committing and pushing them to a private GitHub repository the learner names. The app does not create that repository.
 
 ## What Changes
 
-- The product commits the learner's saved session chat records and the saved knowledge-graph proposition and chain records, and pushes that commit to GitHub. The push leaves the LearnHarness application repository's history unchanged.
+- The product commits the learner's saved session chat records and the saved knowledge-graph proposition and chain records, and pushes that commit to the private GitHub repository the learner names. The app does not create that repository. The push leaves the LearnHarness application repository's history unchanged.
 - The Android app from feature 8.1.0 (on-device app and on-device server) and the desktop app both do that commit and push. That is how the two share learning records.
 - The running app keeps reading and writing those records in the local learning-data stores. A push publishes a commit of records the server has already saved.
 - Provider keys and subscription credential files stay out of that commit. They already live outside the chat and graph stores.
 - The session markdown export (`GET /api/chats/:id/markdown`) stays a separate, user-facing rendering of one session.
 
-No scenario in the spec states when a push starts, which GitHub repository receives it, how the push authenticates, which files beyond stored chats and stored propositions and chains are included, how one device receives the other's commits, or what happens when the remote history has diverged. Those decisions are unresolved below.
+No scenario in the spec states when a push starts, how the push authenticates, which files beyond stored chats and stored propositions and chains are included, how one device receives the other's commits, or what happens when the remote history has diverged. Those decisions are unresolved below.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `git-session-push`: commit saved session chats and saved knowledge-graph propositions and chains, and push that commit to GitHub from the Android on-device app and from the desktop app. Spec: `specs/git-session-push/spec.md`.
+- `git-session-push`: commit saved session chats and saved knowledge-graph propositions and chains, and push that commit to the private GitHub repository the learner names, from the Android on-device app and from the desktop app. Spec: `specs/git-session-push/spec.md`.
 
 ### Modified Capabilities
 
@@ -49,11 +49,15 @@ On `amosblomqvist/learnharness`, issue [#108](https://github.com/amosblomqvist/l
 
 **Answer:** Android (8.1.0, on-device app and server) and the desktop app must share learning records by committing and pushing to GitHub.
 
-Both apps commit the learner's saved learning records and push those commits to GitHub. Feature 8.1.0's Android server runs on the device. This answer does not choose the GitHub account or repository, whether that repository is public or private, who creates it, how either app authenticates, which files are committed beyond the records the spec already requires, when a push runs, how one device receives the other's commits, or what happens when the two histories diverge.
+Both apps commit the learner's saved learning records and push those commits to GitHub. Feature 8.1.0's Android server runs on the device. The repository they push to is decided under Remote. This answer does not choose how either app authenticates, which files are committed beyond the records the spec already requires, when a push runs, how one device receives the other's commits, or what happens when the two histories diverge.
 
 ### Remote
 
-GitHub is the host both apps push to. That part is decided above. Unresolved: which GitHub repository receives the push, whether the product creates it, and whether it is public or private. The product has no git remote for learning data today.
+**Status:** decided
+
+**Answer:** The remote is a private GitHub repository the learner names. The app does not create it, and it is not public.
+
+GitHub remains the host from the sharing answer above. The learner names the private repository that receives the push. The app does not create a repository.
 
 ### Auth
 

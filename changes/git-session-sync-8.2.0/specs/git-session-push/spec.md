@@ -2,9 +2,9 @@
 
 ## Purpose
 
-Commit the learner's saved session chats and the saved knowledge-graph propositions and chains, and push that commit to GitHub. The Android app from feature 8.1.0 (on-device app and on-device server) and the desktop app both do this, and that is how they share those learning records. The push leaves the LearnHarness application repository's history unchanged.
+Commit the learner's saved session chats and the saved knowledge-graph propositions and chains, and push that commit to the private GitHub repository the learner names. The app does not create that repository. The Android app from feature 8.1.0 (on-device app and on-device server) and the desktop app both do this, and that is how they share those learning records. The push leaves the LearnHarness application repository's history unchanged.
 
-A session-data push is that commit and push. This spec does not say when a push starts, which GitHub repository receives it, or how one device receives the other's commits. The proposal's Clarifications list that, and the other undecided behavior.
+A session-data push is that commit and push. This spec does not say when a push starts, or how one device receives the other's commits. The proposal's Clarifications list that, and the other undecided behavior.
 
 Stored chat records and `graph/nodes.jsonl` and `graph/chains.jsonl` are required content. This spec neither requires nor excludes the other learning-data files named in the proposal until that question is answered.
 
@@ -12,7 +12,7 @@ Stored chat records and `graph/nodes.jsonl` and `graph/chains.jsonl` are require
 
 ### Requirement: Push saved chats and knowledge-graph propositions and chains
 
-The product SHALL commit the learner's saved session chat records and the saved knowledge-graph proposition and chain records, and SHALL push that commit to GitHub. The push SHALL leave the LearnHarness application repository's history unchanged.
+The product SHALL commit the learner's saved session chat records and the saved knowledge-graph proposition and chain records, and SHALL push that commit to the private GitHub repository the learner names. The product SHALL NOT create that repository. The push SHALL leave the LearnHarness application repository's history unchanged.
 
 A saved chat record is the stored `chats/<id>.json` file: native messages, any plan, usage, side conversations, per-session model settings, image snapshots, and the schema version stamp. An absent session kind is a teaching session. A practice session is a chat record with kind `practice`. The session markdown export is a separate rendering and is not the committed record.
 
@@ -33,26 +33,31 @@ The committed knowledge-graph records are the stored proposition lines (`graph/n
 - **WHEN** the graph store has saved proposition lines and chain lines, and a session-data push runs
 - **THEN** the pushed commit includes those proposition lines and chain lines
 
-#### Scenario: Push lands on GitHub
+#### Scenario: Push lands on the named private repository
+
+- **WHEN** the learner has named a private GitHub repository and a session-data push runs
+- **THEN** the commit is pushed to that repository and the LearnHarness application repository history is unchanged
+
+#### Scenario: The app does not create the repository
 
 - **WHEN** a session-data push runs
-- **THEN** the commit is pushed to GitHub and the LearnHarness application repository history is unchanged
+- **THEN** the product does not create a GitHub repository
 
 ### Requirement: Android and the desktop app share learning records on GitHub
 
-The desktop app, and the Android app and on-device server from feature 8.1.0, SHALL each commit the learner's saved learning records and push that commit to GitHub. That commit and push is how the two share those records.
+The desktop app, and the Android app and on-device server from feature 8.1.0, SHALL each commit the learner's saved learning records and push that commit to the private GitHub repository the learner names. That commit and push is how the two share those records. The product does not create that repository.
 
 Saved learning records here are the saved session chat records and the saved knowledge-graph proposition and chain records required above.
 
 #### Scenario: The desktop app pushes to GitHub
 
 - **WHEN** the desktop app has saved learning records and a session-data push runs
-- **THEN** that commit is pushed to GitHub
+- **THEN** that commit is pushed to the private GitHub repository the learner names
 
 #### Scenario: The Android app pushes to GitHub
 
 - **WHEN** the Android on-device app and its on-device server have saved learning records and a session-data push runs
-- **THEN** that commit is pushed to GitHub
+- **THEN** that commit is pushed to the private GitHub repository the learner names
 
 ### Requirement: Credential files stay out of the commit
 
