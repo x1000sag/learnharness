@@ -6,12 +6,12 @@ Feature 8.2.0. Stage: clarify.
 
 Saved teaching and practice sessions and the knowledge graph exist only as local files under the learning-data directory. The LearnHarness application repository ignores `data/`, and nothing in the product commits those records or pushes them to a git repository.
 
-The requested behavior is a git integration that commits the user's session data — chats and the knowledge graph — and pushes that commit to a repository. Android (feature 8.1.0, an on-device app whose server runs on the device) and the desktop app share those learning records by committing and pushing them to a private GitHub repository the learner names. The app does not create that repository.
+The requested behavior is a git integration that commits the user's session data — chats and the knowledge graph — and pushes that commit to a repository. The packaged desktop, desktop dev, and the Android app from feature 8.1.0 share those learning records by committing and pushing them to a private GitHub repository the learner names. A plain Next server does not push. The app does not create that repository.
 
 ## What Changes
 
 - The product commits stored chats, the graph ledger (`graph/nodes.jsonl` and `graph/chains.jsonl`), the other graph files, and `prompts/`, and pushes that commit to the private GitHub repository the learner names. The commit does not include `jobs/`, `settings.json`, or plugin data. The app does not create that repository. The push leaves the LearnHarness application repository's history unchanged.
-- The Android app from feature 8.1.0 (on-device app and on-device server) and the desktop app both do that commit and push. That is how the two share learning records.
+- Push is required on the packaged desktop, desktop dev, and the Android app from feature 8.1.0. A plain Next server does not push. That is how the packaged desktop, desktop dev, and the Android app share learning records.
 - The running app keeps reading and writing those records in the local learning-data stores. A push publishes a commit of records the server has already saved.
 - Provider keys and subscription credential files stay out of that commit. They already live outside the chat and graph stores.
 - The session markdown export (`GET /api/chats/:id/markdown`) stays a separate, user-facing rendering of one session.
@@ -22,7 +22,7 @@ A push runs in the background and does not block learning. Which event starts th
 
 ### New Capabilities
 
-- `git-session-push`: commit stored chats, the graph ledger, the other graph files, and prompts, and push that commit to the private GitHub repository the learner names, from the Android on-device app and from the desktop app. Jobs, settings, and plugin data stay out. Spec: `specs/git-session-push/spec.md`.
+- `git-session-push`: commit stored chats, the graph ledger, the other graph files, and prompts, and push that commit to the private GitHub repository the learner names, from the packaged desktop, desktop dev, and the Android app from feature 8.1.0. A plain Next server does not push. Jobs, settings, and plugin data stay out. Spec: `specs/git-session-push/spec.md`.
 
 ### Modified Capabilities
 
@@ -49,7 +49,7 @@ On `amosblomqvist/learnharness`, issue [#108](https://github.com/amosblomqvist/l
 
 **Answer:** Android (8.1.0, on-device app and server) and the desktop app must share learning records by committing and pushing to GitHub.
 
-Both apps commit the learner's saved learning records and push those commits to GitHub. Feature 8.1.0's Android server runs on the device. The repository they push to is decided under Remote. How a push authenticates is decided under Auth. Which files a commit includes is decided under What is committed. What happens when the remote has commits that are not local is decided under Conflict handling. That a push runs in the background and does not block learning is decided under When push happens. The default is decided under Optional and default.
+Both apps commit the learner's saved learning records and push those commits to GitHub. Feature 8.1.0's Android server runs on the device. The repository they push to is decided under Remote. How a push authenticates is decided under Auth. Which files a commit includes is decided under What is committed. What happens when the remote has commits that are not local is decided under Conflict handling. That a push runs in the background and does not block learning is decided under When push happens. The default is decided under Optional and default. Which hosts push is decided under Hosts.
 
 ### Remote
 
@@ -107,9 +107,9 @@ Unresolved: which event starts that background push, including whether it follow
 
 ### Hosts
 
-Decided: the desktop app, and Android 8.1.0 with its on-device app and on-device server. Both commit and push, as answered under Sharing Android and the desktop app.
+**Status:** decided
 
-Unresolved: whether desktop development and the plain Next server also push. Both already persist the same learning-data stores as the desktop app.
+**Answer:** Push is required on the packaged desktop, desktop dev, and the Android app from 8.1.0. A plain Next server does not push.
 
 ### Core or plugin
 

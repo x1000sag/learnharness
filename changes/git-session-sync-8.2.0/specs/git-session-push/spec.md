@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Commit stored chats, the graph ledger (nodes and chains), the other graph files, and prompts, and push that commit to the private GitHub repository the learner names. The commit does not include jobs, settings, or plugin data. The app does not create that repository. The Android app from feature 8.1.0 (on-device app and on-device server) and the desktop app both do this, and that is how they share those learning records. The push leaves the LearnHarness application repository's history unchanged.
+Commit stored chats, the graph ledger (nodes and chains), the other graph files, and prompts, and push that commit to the private GitHub repository the learner names. The commit does not include jobs, settings, or plugin data. The app does not create that repository. Push is required on the packaged desktop, desktop dev, and the Android app from feature 8.1.0. A plain Next server does not push. That is how the packaged desktop, desktop dev, and the Android app share those learning records. The push leaves the LearnHarness application repository's history unchanged.
 
 A local deletion of a chat or graph record removes that file in the next commit. The file does not remain in the repository. If the remote has commits that are not local, the product stops and shows the conflict. It does not pull those commits into local chats and the graph, and it does not push over them. A session-data push is that commit and push. It runs in the background and does not block learning. It is not a blocking step after every save, and it is not only from a button. Sync is on by default once the learner has named the private repository and an SSH key is available. It is not off until the learner enables it. The push authenticates with an SSH key on the machine that pushes. The app does not use GitHub OAuth or a personal access token for that push. This spec does not say which event starts the background push. The proposal's Clarifications list that, and the other undecided behavior.
 
@@ -70,19 +70,29 @@ Jobs are `jobs/`. Settings are `settings.json`. Plugin data is `core-plugin-data
 
 ### Requirement: Android and the desktop app share learning records on GitHub
 
-The desktop app, and the Android app and on-device server from feature 8.1.0, SHALL each commit the learner's saved learning records and push that commit to the private GitHub repository the learner names. That commit and push is how the two share those records. The product does not create that repository.
+The packaged desktop, desktop dev, and the Android app from feature 8.1.0 SHALL each commit the learner's saved learning records and push that commit to the private GitHub repository the learner names. That commit and push is how they share those records. A plain Next server SHALL NOT push. The product does not create that repository.
 
 The records in that commit are the stored chats, graph ledger, other graph files, and prompts required above, and not jobs, settings, or plugin data.
 
-#### Scenario: The desktop app pushes to GitHub
+#### Scenario: The packaged desktop pushes to GitHub
 
-- **WHEN** the desktop app has saved learning records and a session-data push runs
+- **WHEN** the packaged desktop has saved learning records and a session-data push runs
+- **THEN** that commit is pushed to the private GitHub repository the learner names
+
+#### Scenario: Desktop dev pushes to GitHub
+
+- **WHEN** desktop dev has saved learning records and a session-data push runs
 - **THEN** that commit is pushed to the private GitHub repository the learner names
 
 #### Scenario: The Android app pushes to GitHub
 
-- **WHEN** the Android on-device app and its on-device server have saved learning records and a session-data push runs
+- **WHEN** the Android app from feature 8.1.0 has saved learning records and a session-data push runs
 - **THEN** that commit is pushed to the private GitHub repository the learner names
+
+#### Scenario: A plain Next server does not push
+
+- **WHEN** a plain Next server has saved learning records
+- **THEN** it does not push them
 
 ### Requirement: Stop when the remote has commits that are not local
 
