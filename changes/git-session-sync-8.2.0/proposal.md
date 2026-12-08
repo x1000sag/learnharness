@@ -16,7 +16,7 @@ The requested behavior is a git integration that commits the user's session data
 - Provider keys and subscription credential files stay out of that commit. They already live outside the chat and graph stores.
 - The session markdown export (`GET /api/chats/:id/markdown`) stays a separate, user-facing rendering of one session.
 
-No scenario in the spec states when a push starts, how one device receives the other's commits, or what happens when the remote history has diverged. Those decisions are unresolved below.
+No scenario in the spec states when a push starts. That decision is unresolved below.
 
 ## Capabilities
 
@@ -49,7 +49,7 @@ On `amosblomqvist/learnharness`, issue [#108](https://github.com/amosblomqvist/l
 
 **Answer:** Android (8.1.0, on-device app and server) and the desktop app must share learning records by committing and pushing to GitHub.
 
-Both apps commit the learner's saved learning records and push those commits to GitHub. Feature 8.1.0's Android server runs on the device. The repository they push to is decided under Remote. How a push authenticates is decided under Auth. Which files a commit includes is decided under What is committed. This answer does not choose when a push runs, how one device receives the other's commits, or what happens when the two histories diverge.
+Both apps commit the learner's saved learning records and push those commits to GitHub. Feature 8.1.0's Android server runs on the device. The repository they push to is decided under Remote. How a push authenticates is decided under Auth. Which files a commit includes is decided under What is committed. What happens when the remote has commits that are not local is decided under Conflict handling. This answer does not choose when a push runs.
 
 ### Remote
 
@@ -87,9 +87,9 @@ A local deletion of a chat or graph record is decided under Local deletion. Unre
 
 ### Conflict handling
 
-Unresolved. The product does not merge chat files or graph ledgers, and it does not define a result when GitHub has commits the local copy lacks. The sharing answer above is commit and push. Whether this feature fetches GitHub commits and applies them to local chats and the graph is not decided.
+**Status:** decided
 
-Facts that an answer has to live with: a chat record stamped newer than this build is refused on read; a newer `graph/format.json` makes graph-family reads throw; while a turn or extraction is running, the server process is the writer of these files.
+**Answer:** If the remote has commits that are not local, stop and show the conflict. Do not pull them into local chats and the graph, and do not push over them.
 
 ### When push happens
 

@@ -4,7 +4,7 @@
 
 Commit stored chats, the graph ledger (nodes and chains), the other graph files, and prompts, and push that commit to the private GitHub repository the learner names. The commit does not include jobs, settings, or plugin data. The app does not create that repository. The Android app from feature 8.1.0 (on-device app and on-device server) and the desktop app both do this, and that is how they share those learning records. The push leaves the LearnHarness application repository's history unchanged.
 
-A local deletion of a chat or graph record removes that file in the next commit. The file does not remain in the repository. A session-data push is that commit and push. The push authenticates with an SSH key on the machine that pushes. The app does not use GitHub OAuth or a personal access token for that push. This spec does not say when a push starts, or how one device receives the other's commits. The proposal's Clarifications list that, and the other undecided behavior.
+A local deletion of a chat or graph record removes that file in the next commit. The file does not remain in the repository. If the remote has commits that are not local, the product stops and shows the conflict. It does not pull those commits into local chats and the graph, and it does not push over them. A session-data push is that commit and push. The push authenticates with an SSH key on the machine that pushes. The app does not use GitHub OAuth or a personal access token for that push. This spec does not say when a push starts. The proposal's Clarifications list that, and the other undecided behavior.
 
 ## ADDED Requirements
 
@@ -83,6 +83,25 @@ The records in that commit are the stored chats, graph ledger, other graph files
 
 - **WHEN** the Android on-device app and its on-device server have saved learning records and a session-data push runs
 - **THEN** that commit is pushed to the private GitHub repository the learner names
+
+### Requirement: Stop when the remote has commits that are not local
+
+When the remote has commits that are not local, the product SHALL stop and show the conflict. The product SHALL NOT pull those commits into local chats and the graph. The product SHALL NOT push over those commits.
+
+#### Scenario: Stop and show the conflict
+
+- **WHEN** the remote has commits that are not local
+- **THEN** the product stops and shows the conflict
+
+#### Scenario: Do not pull into local chats and the graph
+
+- **WHEN** the remote has commits that are not local
+- **THEN** those commits are not pulled into local chats and the graph
+
+#### Scenario: Do not push over remote commits
+
+- **WHEN** the remote has commits that are not local
+- **THEN** the product does not push over those commits
 
 ### Requirement: Push authenticates with an SSH key on the machine
 
