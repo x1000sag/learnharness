@@ -160,6 +160,21 @@ export function browserServiceSpawnEnv(
 	return out;
 }
 
+/** Android host entry. Electron keeps `browserServiceBinary` and
+ *  `--browser-service`. When the server is the on-device Node process, the
+ *  host sets LH_ANDROID_BROWSER_SERVICE to the script that prints the same
+ *  handshake. */
+export function androidBrowserServiceLaunch(
+	electronVersion: string | undefined,
+	env: Record<string, string | undefined>,
+	execPath: string,
+): { command: string; args: string[] } | null {
+	if (electronVersion) return null;
+	const entry = env.LH_ANDROID_BROWSER_SERVICE;
+	if (!entry) return null;
+	return { command: execPath, args: [entry] };
+}
+
 /** The helper binary: inside the packaged app the server runs under
  *  ELECTRON_RUN_AS_NODE so process.execPath IS the app binary; in dev
  *  (plain node) the electron package resolves to the dev binary path. */
@@ -193,12 +208,14 @@ async function connectBrowserService(): Promise<ConnectedBrowserService | null> 
 		port = (proc as { __cdpPort?: number }).__cdpPort ?? null;
 	}
 	if (port === null) {
-		const binary = browserServiceBinary();
+		const androidLaunch = androidBrowserServiceLaunch(process.versions.electron, process.env, process.execPath);
+		const binary = androidLaunch?.command ?? browserServiceBinary();
 		if (!binary) return null;
 		// Packaged: execPath runs the bundled app (flag reaches main.cjs).
 		// Dev: the bare electron binary needs the repo root as the app arg —
 		// flagless it would open Electron's default app instead of our shell.
-		const appArgs = process.versions.electron ? ["--browser-service"] : [
+		// Android: the host script is the entry, and the desktop args stay unused.
+		const appArgs = androidLaunch ? androidLaunch.args : process.versions.electron ? ["--browser-service"] : [
 			// src/agent/subagents → repo root
 			path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", ".."),
 			"--browser-service",
@@ -245,14 +262,132 @@ async function connectBrowserService(): Promise<ConnectedBrowserService | null> 
 		if (!info.webSocketDebuggerUrl) return null;
 		// connect ≠ launch: browser.close() below merely disconnects — the
 		// helper stays resident for the next job (IPC-owned lifetime).
-		const browser = await puppeteer.connect({
-			browserWSEndpoint: info.webSocketDebuggerUrl,
-			defaultViewport: null,
-		});
+		// Android's WebView exposes the page on /json/list. Its page socket
+		// rejects browser-level Target methods, so that host attaches through
+		// a page transport. Electron keeps the browser websocket.
+		const browser = androidWebViewBrowserService()
+			? await connectAndroidWebView(puppeteer, port)
+			: await puppeteer.connect({
+				browserWSEndpoint: info.webSocketDebuggerUrl,
+				defaultViewport: null,
+			});
 		return { browser, proc };
 	} catch {
 		return null;
 	}
+}
+
+function androidWebViewBrowserService(): boolean {
+	return !process.versions.electron && Boolean(process.env.LH_ANDROID_BROWSER_SERVICE);
+}
+
+const ANDROID_PAGE_SESSION = "pageTargetSessionId";
+const ANDROID_PAGE_TARGET = {
+	targetId: "pageTargetId",
+	type: "page",
+	title: "page",
+	url: "about:blank",
+	attached: true,
+	canAccessOpener: false,
+};
+
+/** Puppeteer transport for the Android host's WebView page socket. */
+class AndroidWebViewPageTransport {
+	onmessage?: (message: string) => void;
+	onclose?: () => void;
+	#socket: WebSocket;
+
+	constructor(socket: WebSocket) {
+		this.#socket = socket;
+		socket.addEventListener("message", (event: MessageEvent) => {
+			const message = JSON.parse(String(event.data)) as { id?: number; method?: string; sessionId?: string };
+			if (message.id !== undefined || message.method) {
+				message.sessionId = message.sessionId ?? ANDROID_PAGE_SESSION;
+			}
+			this.#dispatch(message);
+		});
+		socket.addEventListener("close", () => this.onclose?.());
+	}
+
+	send(raw: string): void {
+		const parsed = JSON.parse(raw) as { id?: number; method?: string; sessionId?: string };
+		const reply = (result: unknown) => {
+			this.#dispatch({ id: parsed.id, sessionId: parsed.sessionId, result });
+		};
+		if (parsed.method === "Browser.getVersion") {
+			reply({ protocolVersion: "1.3", product: "Chrome/webview", revision: "0", userAgent: "webview", jsVersion: "0" });
+			return;
+		}
+		if (parsed.method === "Target.getBrowserContexts") {
+			reply({ browserContextIds: [] });
+			return;
+		}
+		if (parsed.method === "Target.setDiscoverTargets" || parsed.method === "Target.getTargets") {
+			this.#dispatch({ method: "Target.targetCreated", params: { targetInfo: ANDROID_PAGE_TARGET } });
+			reply(parsed.method === "Target.getTargets" ? { targetInfos: [ANDROID_PAGE_TARGET] } : {});
+			return;
+		}
+		if (parsed.method === "Target.setAutoAttach") {
+			if (!parsed.sessionId) {
+				this.#dispatch({
+					method: "Target.attachedToTarget",
+					params: {
+						targetInfo: ANDROID_PAGE_TARGET,
+						sessionId: ANDROID_PAGE_SESSION,
+						waitingForDebugger: false,
+					},
+				});
+			}
+			reply({});
+			return;
+		}
+		if (parsed.method === "Target.attachToTarget") {
+			reply({ sessionId: ANDROID_PAGE_SESSION });
+			return;
+		}
+		if (parsed.sessionId === ANDROID_PAGE_SESSION) delete parsed.sessionId;
+		this.#socket.send(JSON.stringify(parsed));
+	}
+
+	close(): void {
+		this.#socket.close();
+	}
+
+	#dispatch(message: unknown): void {
+		const raw = JSON.stringify(message);
+		setTimeout(() => this.onmessage?.(raw), 0);
+	}
+}
+
+async function connectAndroidWebView(
+	puppeteer: typeof import("puppeteer-core").default,
+	port: number,
+): Promise<import("puppeteer-core").Browser> {
+	const listed = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()) as Array<{
+		type?: string;
+		webSocketDebuggerUrl?: string;
+	}>;
+	const pageEndpoint = listed.find((item) => item.type === "page")?.webSocketDebuggerUrl;
+	if (!pageEndpoint) throw new Error("browser service: no page target");
+	const socket = new WebSocket(pageEndpoint);
+	await new Promise<void>((resolve, reject) => {
+		const timer = setTimeout(() => {
+			socket.close();
+			reject(new Error("browser service: page socket timeout"));
+		}, 5_000);
+		socket.addEventListener("open", () => {
+			clearTimeout(timer);
+			resolve();
+		}, { once: true });
+		socket.addEventListener("error", () => {
+			clearTimeout(timer);
+			reject(new Error("browser service: page socket failed"));
+		}, { once: true });
+	});
+	return puppeteer.connect({
+		transport: new AndroidWebViewPageTransport(socket),
+		defaultViewport: null,
+	});
 }
 
 /** Serialize acquisition, page use and invalidation together: the helper owns

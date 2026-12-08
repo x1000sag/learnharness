@@ -2,6 +2,21 @@
 
 Download LearnHarness from [learnharness.ai](https://learnharness.ai) or [GitHub Releases](https://github.com/amosblomqvist/learnharness/releases). For running from source, see [Development](development.md).
 
+## Android
+
+Install the arm64 APK by sideloading the file. Android asks you to allow installation from that source. The application and its LearnHarness server both run on that device. Teaching, practice, the knowledge graph, settings, local files, demos, and plugins use that on-device server. Dictation is not part of this package. Records show up on both Android and the desktop through the GitHub sync in feature 8.2.0, which this package does not implement. Desktop installers are unchanged; see [Desktop builds and releases](desktop-release.md).
+
+Maintainers produce the sideload APK after the standalone server build:
+
+```sh
+npm run build
+node scripts/build-server.mjs
+node android/assemble-payload.mjs
+(cd android && ./gradlew assembleRelease)
+```
+
+The package is `android/app/build/outputs/apk/release/app-release.apk`. It is signed so Android can install it. It is not a Google Play listing.
+
 ## Connect models
 
 Open **Settings → Providers** and configure a connection:

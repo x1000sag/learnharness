@@ -29,3 +29,12 @@ xai-credentials.json*
 
 # dev-fresh launcher scratch (fresh-user sim): disposable per launch
 .fresh-data/
+
+# Android host build output. The sideload payload is produced by android/assemble-payload.mjs.
+/android/.gradle/
+/android/.stage/
+/android/build/
+/android/app/build/
+/android/local.properties
+/android/app/src/main/assets/runtime/
+/android/app/src/main/jniLibs/
