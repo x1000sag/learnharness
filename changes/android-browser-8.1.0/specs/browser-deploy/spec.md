@@ -1,6 +1,6 @@
 # browser-deploy
 
-Browser deployment of LearnHarness. The repository already serves the Next.js UI to a browser from `npm run dev` and `npm start`, on localhost, with an optional trusted-network host. The resolved part of this capability is a packaged server artifact for one owner and no login, with one record profile on that server and none of the desktop app's files. See [the proposal](../../proposal.md).
+Browser deployment of LearnHarness. The repository already serves the Next.js UI to a browser from `npm run dev` and `npm start`, on localhost, with an optional trusted-network host. The resolved part of this capability is a packaged server artifact for one owner and no login, with one record profile on that server and none of the desktop app's files. That artifact is an extra part of the release, and the desktop release stays unchanged. See [the proposal](../../proposal.md).
 
 ## ADDED Requirements
 
@@ -60,3 +60,17 @@ The packaged server artifact SHALL keep its records in one profile on that serve
 
 - **WHEN** the desktop app and the packaged server artifact each have records
 - **THEN** they do not read the same files
+
+### Requirement: Extra release artifact
+
+The packaged server artifact SHALL be an additional artifact of the release. The desktop release SHALL stay unchanged. The packaged server artifact SHALL NOT replace the desktop release.
+
+#### Scenario: Part of the release
+
+- **WHEN** a release is produced
+- **THEN** it includes the packaged server artifact along with the desktop release
+
+#### Scenario: Desktop release unchanged
+
+- **WHEN** a release includes the packaged server artifact
+- **THEN** the desktop release is unchanged and the packaged server is an additional artifact

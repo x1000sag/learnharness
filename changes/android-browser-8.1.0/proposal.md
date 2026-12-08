@@ -8,7 +8,7 @@ The request is to port LearnHarness to Android and make it deployable in the bro
 
 ## What changes
 
-Browser deployment is a packaged server artifact for one owner, with no login, as the current single-owner browser server is. Its records stay one profile on that server, separate from the desktop app, and the two do not read the same files. It is not a docs-only runbook, a hosted service, a home-screen page, a trusted-network shared profile, or a profile per person. The package format, the desktop release, which host behaviors the browser performs, layout, and Android remain unresolved in [Clarifications](#clarifications).
+Browser deployment is a packaged server artifact for one owner, with no login, as the current single-owner browser server is. Its records stay one profile on that server, separate from the desktop app, and the two do not read the same files. The packaged server is an extra release artifact: it is part of the release, and the desktop release stays unchanged. It is not a docs-only runbook, a hosted service, a home-screen page, a trusted-network shared profile, or a profile per person. The package format, which host behaviors the browser performs, layout, and Android remain unresolved in [Clarifications](#clarifications).
 
 The two capabilities are separate because an Android package and a browser deployment are different products in this repository today:
 
@@ -17,7 +17,7 @@ The two capabilities are separate because an Android package and a browser deplo
 | `browser-deploy` | [specs/browser-deploy/spec.md](specs/browser-deploy/spec.md) |
 | `android` | [specs/android/spec.md](specs/android/spec.md) |
 
-`browser-deploy` states only the three answers below. `android` still adds no requirement.
+`browser-deploy` states only the four answers below. `android` still adds no requirement.
 
 ## Behavior the repository already requires
 
@@ -65,7 +65,7 @@ Those proposals disagree with each other. This change does not adopt any of them
 
 ## Clarifications
 
-Questions 1, 2, and 3 are resolved. Questions 4 through 12 are unresolved. No unanswered question is assumed.
+Questions 1 through 4 are resolved. Questions 5 through 12 are unresolved. No unanswered question is assumed.
 
 ### 1. What "deployable in the browser" adds
 
@@ -75,7 +75,7 @@ Questions 1, 2, and 3 are resolved. Questions 4 through 12 are unresolved. No un
 
 **Answer:** "deployable in the browser" means a packaged server artifact. Not a docs-only runbook, not a hosted service, and not a home-screen page.
 
-The answer does not choose the package format, the bind address, or the release channel.
+The answer does not choose the package format or the bind address. How the artifact relates to the desktop release is clarification 4.
 
 ### 2. Who can open a deployed server
 
@@ -85,7 +85,7 @@ Browser-only mode has no login. Anyone who can reach the port can read and chang
 
 **Answer:** one owner, no login, same as today. Not a trusted-network shared profile and not a profile per person.
 
-Today's browser server is one owner per data and auth profile, with no login. This answer selects that model. Where that profile lives is clarification 3. This answer does not choose which desktop-host behaviors the browser performs, or how the artifact is released.
+Today's browser server is one owner per data and auth profile, with no login. This answer selects that model. Where that profile lives is clarification 3. How the artifact relates to the desktop release is clarification 4. This answer does not choose which desktop-host behaviors the browser performs.
 
 ### 3. Where browser-deployment records live
 
@@ -100,6 +100,12 @@ The answer does not choose the profile's directory path.
 ### 4. How browser deployment relates to the desktop release
 
 Published artifacts are the macOS, Windows, and Linux desktop installers. A person publishes the desktop draft. CI does not deploy the Next.js app. Does a browser deployment become a release artifact, and does the desktop release stay as it is?
+
+**Status:** resolved
+
+**Answer:** the packaged server is an extra release artifact. The desktop release stays unchanged. It does not replace the desktop release, and it is part of the release.
+
+The answer does not choose the package format.
 
 ### 5. Which desktop-host behaviors a browser must perform
 
