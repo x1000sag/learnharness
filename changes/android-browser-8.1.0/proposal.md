@@ -8,7 +8,7 @@ The request is to port LearnHarness to Android and make it deployable in the bro
 
 ## What changes
 
-No behavior change is specified. The request does not choose an artifact, an audience, a data location, or a layout. Those choices are unresolved in [Clarifications](#clarifications).
+Browser deployment is a packaged server artifact for one owner, with no login, as the current single-owner browser server is. It is not a docs-only runbook, a hosted service, a home-screen page, a trusted-network shared profile, or a profile per person. The package format, where records live, the desktop release, which host behaviors the browser performs, layout, and Android remain unresolved in [Clarifications](#clarifications).
 
 The two capabilities are separate because an Android package and a browser deployment are different products in this repository today:
 
@@ -17,7 +17,7 @@ The two capabilities are separate because an Android package and a browser deplo
 | `browser-deploy` | [specs/browser-deploy/spec.md](specs/browser-deploy/spec.md) |
 | `android` | [specs/android/spec.md](specs/android/spec.md) |
 
-Neither spec adds a requirement. A requirement would state an observable outcome the repository does not already decide.
+`browser-deploy` states only the two answers below. `android` still adds no requirement.
 
 ## Behavior the repository already requires
 
@@ -65,15 +65,27 @@ Those proposals disagree with each other. This change does not adopt any of them
 
 ## Clarifications
 
-Every question below is unresolved. No answer is assumed.
+Questions 1 and 2 are resolved. Questions 3 through 12 are unresolved. No unanswered question is assumed.
 
 ### 1. What "deployable in the browser" adds
 
 `npm run dev` and `npm start` already serve the existing UI to a browser on localhost, and a trusted network can reach that server with a host flag. No workflow deploys the app. What observable behavior is required beyond that: a documented way to run the existing server, a packaged server artifact, a hosted service, an installable page on a phone home screen, or another outcome?
 
+**Status:** resolved
+
+**Answer:** "deployable in the browser" means a packaged server artifact. Not a docs-only runbook, not a hosted service, and not a home-screen page.
+
+The answer does not choose the package format, the bind address, or the release channel.
+
 ### 2. Who can open a deployed server
 
 Browser-only mode has no login. Anyone who can reach the port can read and change the single shared profile. Per-user isolation is not implemented, and the documented access gate for untrusted or public exposure is not implemented. Who may reach the server, and what, if anything, separates one person from another?
+
+**Status:** resolved
+
+**Answer:** one owner, no login, same as today. Not a trusted-network shared profile and not a profile per person.
+
+Today's browser server is one owner per data and auth profile, with no login. This answer selects that model. It does not choose where the profile is stored, which desktop-host behaviors the browser performs, or how the artifact is released.
 
 ### 3. Where browser-deployment records live
 
