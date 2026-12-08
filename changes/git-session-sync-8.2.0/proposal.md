@@ -1,27 +1,28 @@
 # Proposal: Git commit and push of session chats and the knowledge graph
 
-Feature 8.2.0. Stage: specify.
+Feature 8.2.0. Stage: clarify.
 
 ## Why
 
 Saved teaching and practice sessions and the knowledge graph exist only as local files under the learning-data directory. The LearnHarness application repository ignores `data/`, and nothing in the product commits those records or pushes them to a git repository.
 
-The requested behavior is a git integration that commits the user's session data — chats and the knowledge graph — and pushes that commit to a repository.
+The requested behavior is a git integration that commits the user's session data — chats and the knowledge graph — and pushes that commit to a repository. Android (feature 8.1.0, an on-device app whose server runs on the device) and the desktop app share those learning records by committing and pushing them to GitHub.
 
 ## What Changes
 
-- The product commits the learner's saved session chat records and the saved knowledge-graph proposition and chain records, and pushes that commit to a git repository of those session records. The push leaves the LearnHarness application repository's history unchanged.
+- The product commits the learner's saved session chat records and the saved knowledge-graph proposition and chain records, and pushes that commit to GitHub. The push leaves the LearnHarness application repository's history unchanged.
+- The Android app from feature 8.1.0 (on-device app and on-device server) and the desktop app both do that commit and push. That is how the two share learning records.
 - The running app keeps reading and writing those records in the local learning-data stores. A push publishes a commit of records the server has already saved.
 - Provider keys and subscription credential files stay out of that commit. They already live outside the chat and graph stores.
 - The session markdown export (`GET /api/chats/:id/markdown`) stays a separate, user-facing rendering of one session.
 
-No scenario in the spec states when a push starts, which repository receives it, how the push authenticates, which files beyond stored chats and stored propositions and chains are included, or what happens when the remote history has diverged. Those decisions are unresolved below.
+No scenario in the spec states when a push starts, which GitHub repository receives it, how the push authenticates, which files beyond stored chats and stored propositions and chains are included, how one device receives the other's commits, or what happens when the remote history has diverged. Those decisions are unresolved below.
 
 ## Capabilities
 
 ### New Capabilities
 
-- `git-session-push`: commit saved session chats and saved knowledge-graph propositions and chains, and push that commit. Spec: `specs/git-session-push/spec.md`.
+- `git-session-push`: commit saved session chats and saved knowledge-graph propositions and chains, and push that commit to GitHub from the Android on-device app and from the desktop app. Spec: `specs/git-session-push/spec.md`.
 
 ### Modified Capabilities
 
@@ -30,7 +31,7 @@ None. This repository has no existing spec library. Local chat and graph persist
 ## Impact
 
 - **Storage.** Learning data is `LH_DATA_DIR` (packaged desktop: `userData/data`; development default: repo `data/`). Session chats are one `chats/<id>.json` per conversation (`ChatRecord`: native messages, optional plan, usage, side conversations, per-session model settings, image snapshots, schema version). The knowledge graph's stored propositions and chains are `graph/nodes.jsonl` and `graph/chains.jsonl`. Edges are derived on read and have no ledger. Credential files (`auth.json`, `chatgpt-credentials.json`, `github-copilot-credentials.json`, `xai-credentials.json`) stay beside `LH_AUTH_FILE`, outside that directory.
-- **Code boundaries.** The records are owned by `src/store/` (chat and graph adapters) and composed by `src/server/`. `app/` is HTTP transport. `components/` projects saved records into the lesson, practice, and graph UI. `electron/` sets the desktop data directory. Which of these boundaries, or a plugin, performs the commit and push is not decided.
+- **Code boundaries.** The records are owned by `src/store/` (chat and graph adapters) and composed by `src/server/`. `app/` is HTTP transport. `components/` projects saved records into the lesson, practice, and graph UI. `electron/` sets the desktop data directory. Feature 8.1.0 places an app and its server on the Android device. Which boundary, or a plugin, performs the commit and push is not decided.
 - **Plugins.** Optional capabilities that do not belong in core are plugins, and the plugin host is still under development. This proposal does not place the integration in core or in a plugin.
 - **Docs.** A user-facing or maintainer guide will be needed once the unresolved questions have answers. This stage does not add one.
 
@@ -42,9 +43,17 @@ On `amosblomqvist/learnharness`, issue [#108](https://github.com/amosblomqvist/l
 
 ## Clarifications
 
+### Sharing Android and the desktop app
+
+**Status:** decided
+
+**Answer:** Android (8.1.0, on-device app and server) and the desktop app must share learning records by committing and pushing to GitHub.
+
+Both apps commit the learner's saved learning records and push those commits to GitHub. Feature 8.1.0's Android server runs on the device. This answer does not choose the GitHub account or repository, whether that repository is public or private, who creates it, how either app authenticates, which files are committed beyond the records the spec already requires, when a push runs, how one device receives the other's commits, or what happens when the two histories diverge.
+
 ### Remote
 
-Unresolved. The product has no git remote for learning data. Which repository receives the push, which host it is on, whether the product creates that repository, and whether it is public or private are not decided.
+GitHub is the host both apps push to. That part is decided above. Unresolved: which GitHub repository receives the push, whether the product creates it, and whether it is public or private. The product has no git remote for learning data today.
 
 ### Auth
 
@@ -70,7 +79,7 @@ Imported note contents are not in the graph store. Whether those original files 
 
 ### Conflict handling
 
-Unresolved. The product does not merge chat files or graph ledgers, and it does not define a result when the remote has commits the local copy lacks. Whether this feature fetches remote commits and applies them to local chats and the graph is not decided.
+Unresolved. The product does not merge chat files or graph ledgers, and it does not define a result when GitHub has commits the local copy lacks. The sharing answer above is commit and push. Whether this feature fetches GitHub commits and applies them to local chats and the graph is not decided.
 
 Facts that an answer has to live with: a chat record stamped newer than this build is refused on read; a newer `graph/format.json` makes graph-family reads throw; while a turn or extraction is running, the server process is the writer of these files.
 
@@ -84,7 +93,9 @@ Unresolved. Whether the learner turns the integration on, and what the default i
 
 ### Hosts
 
-Unresolved. Packaged desktop, desktop development, and the plain Next server all persist the same learning-data stores. Which of them push is not decided.
+Decided: the desktop app, and Android 8.1.0 with its on-device app and on-device server. Both commit and push, as answered under Sharing Android and the desktop app.
+
+Unresolved: whether desktop development and the plain Next server also push. Both already persist the same learning-data stores as the desktop app.
 
 ### Core or plugin
 
