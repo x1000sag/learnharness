@@ -49,7 +49,7 @@ On `amosblomqvist/learnharness`, issue [#108](https://github.com/amosblomqvist/l
 
 **Answer:** Android (8.1.0, on-device app and server) and the desktop app must share learning records by committing and pushing to GitHub.
 
-Both apps commit the learner's saved learning records and push those commits to GitHub. Feature 8.1.0's Android server runs on the device. The repository they push to is decided under Remote. How a push authenticates is decided under Auth. Which files a commit includes is decided under What is committed. What happens when the remote has commits that are not local is decided under Conflict handling. That a push runs in the background and does not block learning is decided under When push happens. The default is decided under Optional and default. Which hosts push is decided under Hosts. Placement is decided under Core or plugin.
+Both apps commit the learner's saved learning records and push those commits to GitHub. Feature 8.1.0's Android server runs on the device. The repository they push to is decided under Remote. How a push authenticates is decided under Auth. Which files a commit includes is decided under What is committed. What happens when the remote has commits that are not local is decided under Conflict handling. That a push runs in the background and does not block learning is decided under When push happens. The default is decided under Optional and default. Which hosts push is decided under Hosts. Placement is decided under Core or plugin. The commit author is decided under Commit identity.
 
 ### Remote
 
@@ -119,7 +119,9 @@ Unresolved: which event starts that background push, including whether it follow
 
 ### Commit identity
 
-Unresolved. The author name and email recorded on the session-data commit are not decided.
+**Status:** decided
+
+**Answer:** The git commit author name and email are the learner's GitHub account. Not a fixed LearnHarness identity, and not a name the learner types separately.
 
 ### Upstream proposal
 
