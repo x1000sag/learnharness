@@ -16,7 +16,7 @@ The requested behavior is a git integration that commits the user's session data
 - Provider keys and subscription credential files stay out of that commit. They already live outside the chat and graph stores.
 - The session markdown export (`GET /api/chats/:id/markdown`) stays a separate, user-facing rendering of one session.
 
-A push runs in the background and does not block learning. On a background push, the product shows a failure and the conflict. It does not show a quiet success status, and it does not stay silent except for conflicts. Which event starts that push stays unresolved below. Deleting a committed prompt file removes it in the next commit, the same as a deleted chat or graph record.
+A push runs in the background and does not block learning. It starts on a fixed interval, and only if the files the commit includes have changes. The interval is a setting. The default is 5 minutes, and the learner can change it in settings. On a background push, the product shows a failure and the conflict. It does not show a quiet success status, and it does not stay silent except for conflicts. Deleting a committed prompt file removes it in the next commit, the same as a deleted chat or graph record.
 
 ## Capabilities
 
@@ -31,9 +31,9 @@ None. This repository has no existing spec library. Local chat and graph persist
 ## Impact
 
 - **Storage.** Learning data is `LH_DATA_DIR` (packaged desktop: `userData/data`; development default: repo `data/`). Session chats are one `chats/<id>.json` per conversation (`ChatRecord`: native messages, optional plan, usage, side conversations, per-session model settings, image snapshots, schema version). The knowledge graph's stored propositions and chains are `graph/nodes.jsonl` and `graph/chains.jsonl`. Edges are derived on read and have no ledger. Credential files (`auth.json`, `chatgpt-credentials.json`, `github-copilot-credentials.json`, `xai-credentials.json`) stay beside `LH_AUTH_FILE`, outside that directory.
-- **Code boundaries.** The records are owned by `src/store/` (chat and graph adapters) and composed by `src/server/`. `app/` is HTTP transport. `components/` projects saved records into the lesson, practice, and graph UI. `electron/` sets the desktop data directory. Feature 8.1.0 places an app and its server on the Android device. GitHub sync is part of the application core, not a plugin. Which core boundary performs the commit and push is not decided.
+- **Code boundaries.** The records are owned by `src/store/` (chat and graph adapters) and composed by `src/server/`. `app/` is HTTP transport. `components/` projects saved records into the lesson, practice, and graph UI. `electron/` sets the desktop data directory. Feature 8.1.0 places an app and its server on the Android device. GitHub sync is part of the application core, not a plugin. The commit and push run in `src/server/`.
 - **Plugins.** Optional capabilities that do not belong in core are plugins, and the plugin host is still under development. GitHub sync is not one of them.
-- **Docs.** A user-facing or maintainer guide will be needed once the unresolved questions have answers. This stage does not add one.
+- **Docs.** `docs/development.md` records the host flag and that the push interval is a General setting whose default is 5 minutes.
 
 ## Existing work
 
@@ -95,9 +95,7 @@ A local deletion of a chat, a graph record, or a committed prompt file is decide
 
 **Status:** decided
 
-**Answer:** Push happens in the background and does not block learning. Not after every save as a blocking step, and not only from a button. On a background push, show a failure and the conflict. Do not show a quiet success status, and do not stay silent except for conflicts.
-
-Unresolved: which event starts that background push, including whether it follows a save, waits, runs on quit, or waits until no turn, job, or extraction is running.
+**Answer:** Push happens in the background and does not block learning. Not after every save as a blocking step, and not only from a button. A background push starts on a fixed interval, and only if there are changes. The interval is a setting. The default is 5 minutes, and the learner can change it in settings. On a background push, show a failure and the conflict. Do not show a quiet success status, and do not stay silent except for conflicts.
 
 ### Optional and default
 

@@ -48,7 +48,7 @@ The push ref is that repository's default branch, read from the remote `HEAD`. T
 
 ## One background attempt
 
-When sync is on, the server runs attempts off the request path. A chat save, graph write, and prompt write return when the local file write returns. Turn admission and inference do not wait on git.
+When sync is on, a scheduler in the server starts an attempt on a fixed interval, off the request path. The wait is the learner's push-interval setting. An absent setting is 5 minutes. A chat save, graph write, and prompt write return when the local file write returns. Turn admission and inference do not wait on git. When the interval elapses, the attempt runs only if the approved paths differ from the last commit, including a deletion and including files that exist before the first commit. An interval with no such difference does not commit or push. The scheduler reads the setting at the start of each wait.
 
 An attempt, in order:
 
@@ -91,9 +91,9 @@ The GitHub login is the account name in SSH's `Hi <login>!` response from `git@g
 
 If SSH does not authenticate, or the user API does not return an id, the attempt does not commit.
 
-## What this design does not decide
+## Push interval
 
-The approved spec does not say which event wakes a background attempt, including a save, a wait, quit, or an idle server. This design does not choose that wake. It only places the attempt off the request path.
+The interval is `general.pushIntervalMinutes` in `settings.json`. The factory value is 5. The General settings section writes it through the existing `PUT /api/settings/general` section write. A missing value, or a value that is not a positive number of minutes, drops to 5, which is the settings sanitizer's rule for an invalid known field. The field is not staged. Changing it does not by itself count as a change to the committed files.
 
 ## Risks
 
@@ -106,4 +106,4 @@ The approved spec does not say which event wakes a background attempt, including
 
 ## Verification
 
-App tests under `tests/` drive the service with a temporary learning-data directory, a local bare remote, and injected git/SSH outcomes. They do not use a network or a real GitHub account. Assertions cover the approved pathspec, deletion of a chat file, a graph file, and a committed prompt file, refusal to stage jobs, settings, plugin data, themes, dictation models, debug, original notes, and plugin package files, a remote that is ahead, a push that is not awaited by a save, the host flag, the author passed to git, a shown failure, a shown conflict, and the absence of a success status. `npm test` is the app check. `npm run typecheck` and `npm run lint` cover the new server module.
+App tests under `tests/` drive the service with a temporary learning-data directory, a local bare remote, and injected git/SSH outcomes. They do not use a network or a real GitHub account. Assertions cover the approved pathspec, deletion of a chat file, a graph file, and a committed prompt file, refusal to stage jobs, settings, plugin data, themes, dictation models, debug, original notes, and plugin package files, a remote that is ahead, a push that is not awaited by a save, the host flag, the author passed to git, a shown failure, a shown conflict, the absence of a success status, a 5-minute default interval, a learner-changed interval, and no attempt when the approved paths have no changes. `npm test` is the app check. `npm run typecheck` and `npm run lint` cover the new server module.
