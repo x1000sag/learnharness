@@ -16,8 +16,8 @@ One attempt reads the files the server has already saved, commits the approved p
 | --- | --- |
 | `src/server/` | The sync service: host gate, background attempt, git commands, conflict state, author identity. Wired from the composition root. `instrumentation.ts` may start the service on the Node server; it does not run the attempt inside a request. |
 | `src/store/` | Unchanged owners of chat, graph, and prompt files. The sync service reads the paths those adapters already write. It does not become a second writer of chat or graph contents. |
-| `app/` | One read for the conflict state, and one write for the repository name the learner submits. Transport only. |
-| `components/` | Shows the conflict. Records the repository name the learner submits. |
+| `app/` | One read for the failure and the conflict, and one write for the repository name the learner submits. Transport only. |
+| `components/` | Shows the failure and the conflict. Does not show a success status. Records the repository name the learner submits. |
 | `electron/main.cjs` | The packaged server spawn sets the host flag beside the existing `LH_DESKTOP_SERVER` environment. |
 | `package.json` `desktop:dev` | The Next process in that script receives the same host flag. Plain `npm run dev` and `npm start` do not. |
 | Android 8.1.0 on-device server | When that host starts its server, it sets the same flag. This design does not build the Android application. |
@@ -77,7 +77,11 @@ The application repository is not the git directory of any of these commands, so
 
 ## Conflict
 
-A conflict means the remote branch contains commits that are not in the local branch. The server keeps that fact in `session-sync.json` and the browser shows it. The shown state has no control that pulls those commits into local chats or graph files and no control that pushes over them. Further attempts stop at the same check until the remote is no longer ahead. This design does not add a merge.
+A conflict means the remote branch contains commits that are not in the local branch. The server records that fact in `session-sync.json`. Further attempts stop at the same check until the remote is no longer ahead. This design does not add a merge. The shown conflict has no control that pulls those commits into local chats or graph files and no control that pushes over them.
+
+## What a background push shows
+
+On a background push the server records a failure and a conflict in `session-sync.json`. The browser shows those two. It does not show a success status. A successful attempt clears a recorded failure and does not record a success status. A failed attempt leaves the failure visible, so the product is not silent except for the conflict. The conflict stays visible while the remote is ahead.
 
 ## Authentication and author
 
@@ -91,8 +95,6 @@ If SSH does not authenticate, or the user API does not return an id, the attempt
 
 The approved spec does not say which event wakes a background attempt, including a save, a wait, quit, or an idle server. This design does not choose that wake. It only places the attempt off the request path.
 
-What the learner sees when an ordinary push succeeds or fails stays unresolved. This design shows the required conflict and does not specify success or failure presentation.
-
 ## Risks
 
 - After a conflict, sync stays stopped. The approved behavior does not include a way to combine the two histories.
@@ -104,4 +106,4 @@ What the learner sees when an ordinary push succeeds or fails stays unresolved. 
 
 ## Verification
 
-App tests under `tests/` drive the service with a temporary learning-data directory, a local bare remote, and injected git/SSH outcomes. They do not use a network or a real GitHub account. Assertions cover the approved pathspec, deletion of a chat file, a graph file, and a committed prompt file, refusal to stage jobs, settings, plugin data, themes, dictation models, debug, original notes, and plugin package files, a remote that is ahead, a push that is not awaited by a save, the host flag, and the author passed to git. `npm test` is the app check. `npm run typecheck` and `npm run lint` cover the new server module.
+App tests under `tests/` drive the service with a temporary learning-data directory, a local bare remote, and injected git/SSH outcomes. They do not use a network or a real GitHub account. Assertions cover the approved pathspec, deletion of a chat file, a graph file, and a committed prompt file, refusal to stage jobs, settings, plugin data, themes, dictation models, debug, original notes, and plugin package files, a remote that is ahead, a push that is not awaited by a save, the host flag, the author passed to git, a shown failure, a shown conflict, and the absence of a success status. `npm test` is the app check. `npm run typecheck` and `npm run lint` cover the new server module.

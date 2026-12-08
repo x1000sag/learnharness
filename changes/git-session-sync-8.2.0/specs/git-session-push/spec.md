@@ -4,7 +4,7 @@
 
 Commit stored chats, the graph ledger (nodes and chains), the other graph files, and prompts, and push that commit to the private GitHub repository the learner names. Those are the only files in the commit. The commit does not include jobs, settings, plugin data, themes, dictation models, debug, original notes, or plugin package files. The app does not create that repository. Push is required on the packaged desktop, desktop dev, and the Android app from feature 8.1.0. A plain Next server does not push. GitHub sync is part of the application core, not a plugin. That is how the packaged desktop, desktop dev, and the Android app share those learning records. The push leaves the LearnHarness application repository's history unchanged.
 
-A local deletion of a chat or graph record removes that file in the next commit. Deleting a committed prompt file removes it in the next commit, the same way. The file does not remain in the repository. If the remote has commits that are not local, the product stops and shows the conflict. It does not pull those commits into local chats and the graph, and it does not push over them. A session-data push is that commit and push. It runs in the background and does not block learning. It is not a blocking step after every save, and it is not only from a button. Sync is on by default once the learner has named the private repository and an SSH key is available. It is not off until the learner enables it. The git commit author name and email are the learner's GitHub account, not a fixed LearnHarness identity and not a name the learner types separately. The push authenticates with an SSH key on the machine that pushes. The app does not use GitHub OAuth or a personal access token for that push. This spec does not say which event starts the background push. It does not say what the learner sees when a push succeeds or fails.
+A local deletion of a chat or graph record removes that file in the next commit. Deleting a committed prompt file removes it in the next commit, the same way. The file does not remain in the repository. If the remote has commits that are not local, the product stops and shows the conflict. It does not pull those commits into local chats and the graph, and it does not push over them. A session-data push is that commit and push. It runs in the background and does not block learning. It is not a blocking step after every save, and it is not only from a button. Sync is on by default once the learner has named the private repository and an SSH key is available. It is not off until the learner enables it. The git commit author name and email are the learner's GitHub account, not a fixed LearnHarness identity and not a name the learner types separately. The push authenticates with an SSH key on the machine that pushes. The app does not use GitHub OAuth or a personal access token for that push. This spec does not say which event starts the background push. On a background push, the product shows a failure and the conflict. It does not show a quiet success status, and it does not stay silent except for conflicts.
 
 ## ADDED Requirements
 
@@ -155,6 +155,30 @@ A session-data push SHALL run in the background and SHALL NOT block learning. Th
 
 - **WHEN** the learner has not used a button
 - **THEN** a session-data push is not limited to that button
+
+### Requirement: A background push shows a failure and the conflict
+
+On a background push, the product SHALL show a failure and SHALL show the conflict. The product SHALL NOT show a quiet success status. The product SHALL NOT stay silent except for conflicts.
+
+#### Scenario: A failure is shown
+
+- **WHEN** a background push fails
+- **THEN** the product shows the failure
+
+#### Scenario: The conflict is shown on a background push
+
+- **WHEN** a background push finds that the remote has commits that are not local
+- **THEN** the product shows the conflict
+
+#### Scenario: No quiet success status
+
+- **WHEN** a background push succeeds
+- **THEN** the product does not show a success status and does not keep showing a failure for that push
+
+#### Scenario: A failure is not silence
+
+- **WHEN** a background push fails
+- **THEN** the product does not stay silent
 
 ### Requirement: Sync is on by default once the repository is named and an SSH key is available
 

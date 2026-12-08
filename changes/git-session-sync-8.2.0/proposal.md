@@ -16,7 +16,7 @@ The requested behavior is a git integration that commits the user's session data
 - Provider keys and subscription credential files stay out of that commit. They already live outside the chat and graph stores.
 - The session markdown export (`GET /api/chats/:id/markdown`) stays a separate, user-facing rendering of one session.
 
-A push runs in the background and does not block learning. Which event starts that push, and what the learner sees when a push succeeds or fails, stay unresolved below. Deleting a committed prompt file removes it in the next commit, the same as a deleted chat or graph record.
+A push runs in the background and does not block learning. On a background push, the product shows a failure and the conflict. It does not show a quiet success status, and it does not stay silent except for conflicts. Which event starts that push stays unresolved below. Deleting a committed prompt file removes it in the next commit, the same as a deleted chat or graph record.
 
 ## Capabilities
 
@@ -95,9 +95,9 @@ A local deletion of a chat, a graph record, or a committed prompt file is decide
 
 **Status:** decided
 
-**Answer:** Push happens in the background and does not block learning. Not after every save as a blocking step, and not only from a button.
+**Answer:** Push happens in the background and does not block learning. Not after every save as a blocking step, and not only from a button. On a background push, show a failure and the conflict. Do not show a quiet success status, and do not stay silent except for conflicts.
 
-Unresolved: which event starts that background push, including whether it follows a save, waits, runs on quit, or waits until no turn, job, or extraction is running. What the learner sees when a push succeeds or fails is not decided.
+Unresolved: which event starts that background push, including whether it follows a save, waits, runs on quit, or waits until no turn, job, or extraction is running.
 
 ### Optional and default
 
