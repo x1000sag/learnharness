@@ -31,8 +31,8 @@ None. This repository has no existing spec library. Local chat and graph persist
 ## Impact
 
 - **Storage.** Learning data is `LH_DATA_DIR` (packaged desktop: `userData/data`; development default: repo `data/`). Session chats are one `chats/<id>.json` per conversation (`ChatRecord`: native messages, optional plan, usage, side conversations, per-session model settings, image snapshots, schema version). The knowledge graph's stored propositions and chains are `graph/nodes.jsonl` and `graph/chains.jsonl`. Edges are derived on read and have no ledger. Credential files (`auth.json`, `chatgpt-credentials.json`, `github-copilot-credentials.json`, `xai-credentials.json`) stay beside `LH_AUTH_FILE`, outside that directory.
-- **Code boundaries.** The records are owned by `src/store/` (chat and graph adapters) and composed by `src/server/`. `app/` is HTTP transport. `components/` projects saved records into the lesson, practice, and graph UI. `electron/` sets the desktop data directory. Feature 8.1.0 places an app and its server on the Android device. Which boundary, or a plugin, performs the commit and push is not decided.
-- **Plugins.** Optional capabilities that do not belong in core are plugins, and the plugin host is still under development. This proposal does not place the integration in core or in a plugin.
+- **Code boundaries.** The records are owned by `src/store/` (chat and graph adapters) and composed by `src/server/`. `app/` is HTTP transport. `components/` projects saved records into the lesson, practice, and graph UI. `electron/` sets the desktop data directory. Feature 8.1.0 places an app and its server on the Android device. GitHub sync is part of the application core, not a plugin. Which core boundary performs the commit and push is not decided.
+- **Plugins.** Optional capabilities that do not belong in core are plugins, and the plugin host is still under development. GitHub sync is not one of them.
 - **Docs.** A user-facing or maintainer guide will be needed once the unresolved questions have answers. This stage does not add one.
 
 ## Existing work
@@ -49,7 +49,7 @@ On `amosblomqvist/learnharness`, issue [#108](https://github.com/amosblomqvist/l
 
 **Answer:** Android (8.1.0, on-device app and server) and the desktop app must share learning records by committing and pushing to GitHub.
 
-Both apps commit the learner's saved learning records and push those commits to GitHub. Feature 8.1.0's Android server runs on the device. The repository they push to is decided under Remote. How a push authenticates is decided under Auth. Which files a commit includes is decided under What is committed. What happens when the remote has commits that are not local is decided under Conflict handling. That a push runs in the background and does not block learning is decided under When push happens. The default is decided under Optional and default. Which hosts push is decided under Hosts.
+Both apps commit the learner's saved learning records and push those commits to GitHub. Feature 8.1.0's Android server runs on the device. The repository they push to is decided under Remote. How a push authenticates is decided under Auth. Which files a commit includes is decided under What is committed. What happens when the remote has commits that are not local is decided under Conflict handling. That a push runs in the background and does not block learning is decided under When push happens. The default is decided under Optional and default. Which hosts push is decided under Hosts. Placement is decided under Core or plugin.
 
 ### Remote
 
@@ -113,7 +113,9 @@ Unresolved: which event starts that background push, including whether it follow
 
 ### Core or plugin
 
-Unresolved. Whether the integration is core product behavior or a plugin is not decided.
+**Status:** decided
+
+**Answer:** GitHub sync is part of the application core, not a plugin.
 
 ### Commit identity
 
