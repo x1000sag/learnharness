@@ -1,6 +1,6 @@
 # browser-deploy
 
-Browser deployment of LearnHarness. The repository already serves the Next.js UI to a browser from `npm run dev` and `npm start`, on localhost, with an optional trusted-network host. The resolved part of this capability is a packaged server artifact for one owner and no login. See [the proposal](../../proposal.md).
+Browser deployment of LearnHarness. The repository already serves the Next.js UI to a browser from `npm run dev` and `npm start`, on localhost, with an optional trusted-network host. The resolved part of this capability is a packaged server artifact for one owner and no login, with one record profile on that server and none of the desktop app's files. See [the proposal](../../proposal.md).
 
 ## ADDED Requirements
 
@@ -46,3 +46,17 @@ The packaged server artifact SHALL serve one owner's profile and SHALL NOT requi
 
 - **WHEN** the packaged server artifact is running
 - **THEN** it does not offer one shared profile to the people on a trusted network
+
+### Requirement: One server profile, separate from the desktop app
+
+The packaged server artifact SHALL keep its records in one profile on that server. The desktop app and that server SHALL NOT read the same files.
+
+#### Scenario: One profile on the server
+
+- **WHEN** the packaged server artifact stores the owner's records
+- **THEN** those records are one profile on that server
+
+#### Scenario: Desktop and browser do not share files
+
+- **WHEN** the desktop app and the packaged server artifact each have records
+- **THEN** they do not read the same files

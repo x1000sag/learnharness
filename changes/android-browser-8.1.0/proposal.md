@@ -8,7 +8,7 @@ The request is to port LearnHarness to Android and make it deployable in the bro
 
 ## What changes
 
-Browser deployment is a packaged server artifact for one owner, with no login, as the current single-owner browser server is. It is not a docs-only runbook, a hosted service, a home-screen page, a trusted-network shared profile, or a profile per person. The package format, where records live, the desktop release, which host behaviors the browser performs, layout, and Android remain unresolved in [Clarifications](#clarifications).
+Browser deployment is a packaged server artifact for one owner, with no login, as the current single-owner browser server is. Its records stay one profile on that server, separate from the desktop app, and the two do not read the same files. It is not a docs-only runbook, a hosted service, a home-screen page, a trusted-network shared profile, or a profile per person. The package format, the desktop release, which host behaviors the browser performs, layout, and Android remain unresolved in [Clarifications](#clarifications).
 
 The two capabilities are separate because an Android package and a browser deployment are different products in this repository today:
 
@@ -17,7 +17,7 @@ The two capabilities are separate because an Android package and a browser deplo
 | `browser-deploy` | [specs/browser-deploy/spec.md](specs/browser-deploy/spec.md) |
 | `android` | [specs/android/spec.md](specs/android/spec.md) |
 
-`browser-deploy` states only the two answers below. `android` still adds no requirement.
+`browser-deploy` states only the three answers below. `android` still adds no requirement.
 
 ## Behavior the repository already requires
 
@@ -65,7 +65,7 @@ Those proposals disagree with each other. This change does not adopt any of them
 
 ## Clarifications
 
-Questions 1 and 2 are resolved. Questions 3 through 12 are unresolved. No unanswered question is assumed.
+Questions 1, 2, and 3 are resolved. Questions 4 through 12 are unresolved. No unanswered question is assumed.
 
 ### 1. What "deployable in the browser" adds
 
@@ -85,11 +85,17 @@ Browser-only mode has no login. Anyone who can reach the port can read and chang
 
 **Answer:** one owner, no login, same as today. Not a trusted-network shared profile and not a profile per person.
 
-Today's browser server is one owner per data and auth profile, with no login. This answer selects that model. It does not choose where the profile is stored, which desktop-host behaviors the browser performs, or how the artifact is released.
+Today's browser server is one owner per data and auth profile, with no login. This answer selects that model. Where that profile lives is clarification 3. This answer does not choose which desktop-host behaviors the browser performs, or how the artifact is released.
 
 ### 3. Where browser-deployment records live
 
 Records and keys are one filesystem profile on the machine running the server. Packaged desktop builds use a different path under the OS user-data directory. Does a browser deployment keep that single server profile, and do the desktop app and the browser read the same files?
+
+**Status:** resolved
+
+**Answer:** records stay one profile on the server, separate from the desktop app. Desktop and browser do not read the same files.
+
+The answer does not choose the profile's directory path.
 
 ### 4. How browser deployment relates to the desktop release
 
