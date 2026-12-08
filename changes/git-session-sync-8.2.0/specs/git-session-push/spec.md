@@ -4,7 +4,7 @@
 
 Commit stored chats, the graph ledger (nodes and chains), the other graph files, and prompts, and push that commit to the private GitHub repository the learner names. The commit does not include jobs, settings, or plugin data. The app does not create that repository. The Android app from feature 8.1.0 (on-device app and on-device server) and the desktop app both do this, and that is how they share those learning records. The push leaves the LearnHarness application repository's history unchanged.
 
-A local deletion of a chat or graph record removes that file in the next commit. The file does not remain in the repository. If the remote has commits that are not local, the product stops and shows the conflict. It does not pull those commits into local chats and the graph, and it does not push over them. A session-data push is that commit and push. The push authenticates with an SSH key on the machine that pushes. The app does not use GitHub OAuth or a personal access token for that push. This spec does not say when a push starts. The proposal's Clarifications list that, and the other undecided behavior.
+A local deletion of a chat or graph record removes that file in the next commit. The file does not remain in the repository. If the remote has commits that are not local, the product stops and shows the conflict. It does not pull those commits into local chats and the graph, and it does not push over them. A session-data push is that commit and push. It runs in the background and does not block learning. It is not a blocking step after every save, and it is not only from a button. The push authenticates with an SSH key on the machine that pushes. The app does not use GitHub OAuth or a personal access token for that push. This spec does not say which event starts the background push. The proposal's Clarifications list that, and the other undecided behavior.
 
 ## ADDED Requirements
 
@@ -102,6 +102,25 @@ When the remote has commits that are not local, the product SHALL stop and show 
 
 - **WHEN** the remote has commits that are not local
 - **THEN** the product does not push over those commits
+
+### Requirement: Push runs in the background and does not block learning
+
+A session-data push SHALL run in the background and SHALL NOT block learning. The product SHALL NOT push after every save as a blocking step. The product SHALL NOT push only from a button.
+
+#### Scenario: Learning continues during a push
+
+- **WHEN** a session-data push runs during teaching or practice
+- **THEN** the push runs in the background and learning is not blocked
+
+#### Scenario: A save does not wait on a push
+
+- **WHEN** the server saves a chat or graph record
+- **THEN** that save is not a blocking push
+
+#### Scenario: A button is not the only push
+
+- **WHEN** the learner has not used a button
+- **THEN** a session-data push is not limited to that button
 
 ### Requirement: Push authenticates with an SSH key on the machine
 

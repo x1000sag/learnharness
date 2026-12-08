@@ -16,7 +16,7 @@ The requested behavior is a git integration that commits the user's session data
 - Provider keys and subscription credential files stay out of that commit. They already live outside the chat and graph stores.
 - The session markdown export (`GET /api/chats/:id/markdown`) stays a separate, user-facing rendering of one session.
 
-No scenario in the spec states when a push starts. That decision is unresolved below.
+A push runs in the background and does not block learning. Which event starts that push, and what the learner sees when a push succeeds or fails, stay unresolved below.
 
 ## Capabilities
 
@@ -49,7 +49,7 @@ On `amosblomqvist/learnharness`, issue [#108](https://github.com/amosblomqvist/l
 
 **Answer:** Android (8.1.0, on-device app and server) and the desktop app must share learning records by committing and pushing to GitHub.
 
-Both apps commit the learner's saved learning records and push those commits to GitHub. Feature 8.1.0's Android server runs on the device. The repository they push to is decided under Remote. How a push authenticates is decided under Auth. Which files a commit includes is decided under What is committed. What happens when the remote has commits that are not local is decided under Conflict handling. This answer does not choose when a push runs.
+Both apps commit the learner's saved learning records and push those commits to GitHub. Feature 8.1.0's Android server runs on the device. The repository they push to is decided under Remote. How a push authenticates is decided under Auth. Which files a commit includes is decided under What is committed. What happens when the remote has commits that are not local is decided under Conflict handling. That a push runs in the background and does not block learning is decided under When push happens.
 
 ### Remote
 
@@ -93,7 +93,11 @@ A local deletion of a chat or graph record is decided under Local deletion. Unre
 
 ### When push happens
 
-Unresolved. The product does not define whether a push is manual, follows a save, waits, runs on quit, or waits until no turn, job, or extraction is running. It does not define whether a push blocks learning, or what the learner sees when a push succeeds or fails.
+**Status:** decided
+
+**Answer:** Push happens in the background and does not block learning. Not after every save as a blocking step, and not only from a button.
+
+Unresolved: which event starts that background push, including whether it follows a save, waits, runs on quit, or waits until no turn, job, or extraction is running. What the learner sees when a push succeeds or fails is not decided.
 
 ### Optional and default
 
