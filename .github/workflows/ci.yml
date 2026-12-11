@@ -72,3 +72,79 @@ jobs:
       - run: node scripts/smoke-plan-labels.mjs
       - run: node scripts/build-server.mjs
       - run: node scripts/smoke-server.mjs --electron
+
+  # Sideload arm64 APK on every pull request. Desktop installer targets stay
+  # in the tag release workflow. This job does not publish and does not use Play.
+  android:
+    name: Package (android-arm64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: npm
+      - name: Install the Android SDK and host tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends openjdk-21-jdk-headless patchelf binutils unzip
+          if [[ ! -x /usr/lib/jvm/java-21-openjdk-amd64/bin/javac ]]; then
+            echo "::error::JDK 21 was not installed"
+            exit 1
+          fi
+          echo "JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64" >> "$GITHUB_ENV"
+          SDK="$RUNNER_TEMP/android-sdk"
+          mkdir -p "$SDK/cmdline-tools"
+          archive="$RUNNER_TEMP/commandlinetools.zip"
+          curl -fsSL -o "$archive" "https://dl.google.com/android/repository/commandlinetools-linux-14742923_latest.zip"
+          echo "04453066b540409d975c676d781da1477479dde3761310f1a7eb92a1dfb15af7  $archive" | sha256sum -c -
+          unzip -q "$archive" -d "$SDK/cmdline-tools"
+          mv "$SDK/cmdline-tools/cmdline-tools" "$SDK/cmdline-tools/latest"
+          export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+          export PATH="$JAVA_HOME/bin:$PATH"
+          set +o pipefail
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" --licenses >/dev/null || true
+          set -o pipefail
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" --install "platforms;android-35" "build-tools;35.0.0"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: npm run plugins:setup
+      - run: npm run build
+      - run: node scripts/build-server.mjs
+      - run: node android/assemble-payload.mjs
+      - name: Build the sideload arm64 APK
+        run: |
+          set -euo pipefail
+          (cd android && ./gradlew assembleRelease --no-daemon)
+          version=$(node -p "require('./package.json').version")
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/LearnHarness-${version}-android-arm64.apk"
+      - name: Check the APK is a signed arm64 package
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          apk="dist/LearnHarness-${version}-android-arm64.apk"
+          test -s "$apk"
+          unzip -t "$apk" >/dev/null
+          unzip -l "$apk" | grep -q 'lib/arm64-v8a/libnode.so'
+          if unzip -l "$apk" | grep -E 'lib/(armeabi-v7a|x86_64|x86)/'; then
+            echo "::error::APK contains a non-arm64 native library"
+            exit 1
+          fi
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/apksigner" verify "$apk"
+          badging=$("$tools/aapt" dump badging "$apk")
+          printf '%s\n' "$badging" | grep -q "^package: name='ai.learnharness.app' "
+          native=$(printf '%s\n' "$badging" | sed -n 's/^native-code: //p')
+          test "$native" = "'arm64-v8a'"
+          echo "installable arm64 APK: $apk"
+      - name: Save the sideload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: learnharness-android-arm64
+          retention-days: 7
+          if-no-files-found: error
+          path: dist/LearnHarness-*-android-arm64.apk

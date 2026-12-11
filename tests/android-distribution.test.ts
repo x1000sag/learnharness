@@ -13,7 +13,16 @@ describe("Android sideload APK on the desktop release", () => {
 		assert.match(builder, /\nlinux:/);
 		assert.equal(builder.includes("apk"), false);
 		assert.equal(builder.includes("android"), false);
-		assert.equal(ci.includes("android"), false);
+		assert.match(ci, /name: Package \(android-arm64\)/);
+		assert.match(ci, /assembleRelease/);
+		assert.match(ci, /dist\/LearnHarness-\$\{version\}-android-arm64\.apk/);
+		assert.match(ci, /name: learnharness-android-arm64/);
+		assert.match(ci, /apksigner" verify/);
+		assert.match(ci, /lib\/arm64-v8a\/libnode\.so/);
+		assert.match(ci, /'arm64-v8a'/);
+		assert.equal(ci.includes("play.google"), false);
+		assert.equal(ci.includes("bundleRelease"), false);
+		assert.equal(ci.includes("electron-builder"), false);
 		assert.match(release, /assembleRelease/);
 		assert.match(release, /dist\/LearnHarness-\$\{version\}-android-arm64\.apk/);
 		assert.match(release, /gh release upload "\$GITHUB_REF_NAME"/);
