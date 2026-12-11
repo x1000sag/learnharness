@@ -30,6 +30,10 @@
  *     deb    LearnHarness-<v>-amd64.deb       (no blockmap)
  *     feed   latest-linux.yml — the AppImage and deb entries merged by
  *            writeUpdateInfoFiles (order not deterministic; checked as a set).
+ *   android (sideload arm64 APK from android/, uploaded beside those
+ *          desktop files; not an electron-builder target, not an updater
+ *          payload, and not a Play listing):
+ *     apk    LearnHarness-<v>-android-arm64.apk
  *
  * GitHub asset names equal these file names (all are already "safe" GitHub
  * names, so electron-publish uploads under the plain name) and every yml
@@ -87,12 +91,14 @@ export type DraftSelection =
 	| { ok: true; release: ReleaseRecord; warnings: string[] }
 	| Failures;
 
-/** The full expected asset inventory for one version (11 files). */
+/** The full expected asset inventory for one version: the 11 desktop
+ *  builder outputs, plus the sideload arm64 APK. */
 export type ExpectedAssets = {
 	version: string;
 	mac: { dmg: string; zip: string; feed: string };
 	win: { exe: string; feed: string };
 	linux: { appImage: string; deb: string; feed: string };
+	android: { apk: string };
 	/** Every asset name the draft must hold, and no others. */
 	files: string[];
 };
@@ -132,6 +138,9 @@ export function expectedAssets(version: string): ExpectedAssets {
 		deb: `${PRODUCT_NAME}-${version}-amd64.deb`,
 		feed: "latest-linux.yml",
 	};
+	const android = {
+		apk: `${PRODUCT_NAME}-${version}-android-arm64.apk`,
+	};
 	// Sidecar differential-update blockmaps: emitted for dmg, mac zip and
 	// NSIS exe (createBlockmap); AppImage/deb have none in app-builder-lib 26.15.3.
 	const blockmaps = [mac.dmg, mac.zip, win.exe].map((name) => `${name}.blockmap`);
@@ -140,7 +149,8 @@ export function expectedAssets(version: string): ExpectedAssets {
 		mac,
 		win,
 		linux,
-		files: [mac.dmg, mac.zip, win.exe, linux.appImage, linux.deb, ...blockmaps, mac.feed, win.feed, linux.feed],
+		android,
+		files: [mac.dmg, mac.zip, win.exe, linux.appImage, linux.deb, ...blockmaps, mac.feed, win.feed, linux.feed, android.apk],
 	};
 }
 

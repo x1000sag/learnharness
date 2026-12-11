@@ -3,8 +3,9 @@
  * plus CLI end-to-end runs, all offline against fixtures. The expected asset
  * names asserted here are the ones verified against the INSTALLED
  * app-builder-lib 26.15.3 (see the script header for the derivation):
- * 11 assets — 4 installers (dmg / NSIS exe / AppImage / deb), the mac
- * updater ZIP, its/exe/dmg blockmaps, and the three latest*.yml feeds.
+ * 12 assets — 4 installers (dmg / NSIS exe / AppImage / deb), the mac
+ * updater ZIP, its/exe/dmg blockmaps, the three latest*.yml feeds, and the
+ * sideload arm64 APK.
  */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -34,7 +35,7 @@ function asset(id: number, name: string, overrides: Partial<ReleaseAsset> = {}):
 	return { id, name, size: 5000, state: "uploaded", ...overrides };
 }
 
-/** The complete, healthy 11-asset draft for a version. */
+/** The complete, healthy draft for a version, including the sideload APK. */
 function healthyRelease(version: string, tagForm: "v" | "bare" = "v"): ReleaseRecord {
 	const e = expectedAssets(version);
 	return {
@@ -64,7 +65,7 @@ function healthyFeeds(version: string, release: ReleaseRecord): Record<string, s
 }
 
 describe("release gate — expected asset inventory", () => {
-	it("is exactly the 11 verified builder outputs for the version", () => {
+	it("is the 11 desktop builder outputs plus the sideload arm64 APK", () => {
 		assert.deepEqual(expectedAssets(VERSION).files, [
 			"LearnHarness-0.2.0-arm64.dmg",
 			"LearnHarness-0.2.0-arm64-mac.zip",
@@ -77,7 +78,9 @@ describe("release gate — expected asset inventory", () => {
 			"latest-mac.yml",
 			"latest.yml",
 			"latest-linux.yml",
+			"LearnHarness-0.2.0-android-arm64.apk",
 		]);
+		assert.equal(expectedAssets(VERSION).android.apk, "LearnHarness-0.2.0-android-arm64.apk");
 	});
 
 	it("accepts plain semver versions and nothing else", () => {
@@ -314,7 +317,7 @@ describe("release gate — workflow wiring", () => {
 
 	it("can see drafts after ALL packaging jobs, only on real tag pushes", () => {
 		assert.ok(verify);
-		assert.equal(verify.needs, "package");
+		assert.deepEqual(verify.needs, ["package", "android"]);
 		assert.equal(verify.if, "github.event_name == 'push'");
 		// GitHub's release-list API hides drafts from read-only tokens.
 		assert.deepEqual(verify.permissions, { contents: "write" });
@@ -408,7 +411,7 @@ describe("release gate — CLI (offline, repo config)", () => {
 		try {
 			const result = run(["verify", path.join(root, "releases.json"), path.join(root, "metadata"), "--tag", TAG]);
 			assert.equal(result.status, 0, String(result.stderr));
-			assert.match(result.stdout, /11\/11 expected files present/);
+			assert.match(result.stdout, /12\/12 expected files present/);
 			assert.ok(result.stdout.includes(`OK: draft for ${TAG} is complete`));
 		} finally {
 			fs.rmSync(root, { recursive: true, force: true });
