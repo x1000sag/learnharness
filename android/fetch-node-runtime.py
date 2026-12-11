@@ -16,6 +16,7 @@ import stat
 import subprocess
 import sys
 import tarfile
+import urllib.error
 import urllib.request
 
 MIRROR = "https://mirror.accum.se/mirror/termux.dev/termux-main/"
@@ -66,7 +67,11 @@ def download(cache):
     for url_path, sha256 in PACKAGES:
         dest = cache / os.path.basename(urllib.request.unquote(url_path))
         if not dest.exists() or hashlib.sha256(dest.read_bytes()).hexdigest() != sha256:
-            urllib.request.urlretrieve(MIRROR + url_path, dest)
+            url = MIRROR + url_path
+            try:
+                urllib.request.urlretrieve(url, dest)
+            except urllib.error.HTTPError as exc:
+                raise SystemExit(f"download failed {exc.code} for {url}") from exc
         digest = hashlib.sha256(dest.read_bytes()).hexdigest()
         if digest != sha256:
             raise SystemExit(f"checksum mismatch for {dest.name}")
