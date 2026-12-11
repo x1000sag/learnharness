@@ -55,14 +55,14 @@ npx electron-builder --linux --x64 --publish never # Linux
 
 [Desktop release](../.github/workflows/release.yml) has two modes:
 
-- **Manual dispatch:** unsigned rehearsal installers retained as workflow artifacts for seven days. No signing secrets, release creation, or publication. macOS notarization is skipped; these are not production installers.
-- **Matching `v<package.json version>` tag:** gates, one shared draft-preparation job, three OS packaging/upload jobs, then read-only draft verification. Published/ambiguous existing releases fail preparation; same-ref runs serialize rather than cancelling uploads. macOS must sign/notarize. **The workflow never publishes the draft.**
+- **Manual dispatch:** unsigned rehearsal installers retained as workflow artifacts for seven days, along with the sideload APK. No signing secrets, release creation, or publication. macOS notarization is skipped; these are not production installers. The APK is uploaded to the draft release only for a matching version tag.
+- **Matching `v<package.json version>` tag:** gates, one shared draft-preparation job, three OS packaging/upload jobs, one Android sideload job, then read-only draft verification. Published/ambiguous existing releases fail preparation; same-ref runs serialize rather than cancelling uploads. macOS must sign/notarize. **The workflow never publishes the draft.**
 
 ### Draft verification
 
 [`scripts/verify-release.ts`](../scripts/verify-release.ts) runs after all packaging jobs. It requires one draft matched by `v<version>` or bare `<version>`, refusing zero/two matches or a published match. Bare-version matches warn because later runs could split assets across tags.
 
-The draft must contain **exactly 11 uploaded, nonempty assets**:
+The draft must contain the **11 desktop assets** below, plus the sideload APK. The updater feeds still reference only the desktop installers.
 
 | Assets | Purpose |
 | --- | --- |
@@ -72,6 +72,7 @@ The draft must contain **exactly 11 uploaded, nonempty assets**:
 | `LearnHarness-<v>-x86_64.AppImage` | Linux AppImage |
 | `LearnHarness-<v>-amd64.deb` | Debian package |
 | `latest-mac.yml`, `latest.yml`, `latest-linux.yml` | Updater feeds |
+| `LearnHarness-<v>-android-arm64.apk` | Android sideload package |
 
 Feed versions, exact referenced asset sets, bare filenames, sizes, and legacy path/hash fields must agree; macOS's ZIP must be first. Missing/stale extra assets, path traversal/URLs, or builder naming drift fail validation. The validator does not download/hash every installer; it checks draft metadata and downloaded feeds.
 
